@@ -29,11 +29,12 @@ export default function Footer() {
             <FooterColumns columns={footer.columns} categories={categories} />
           </div>
         </div>
+      </div>
 
-        {/* Giant cropped wordmark — no bottom padding so glyphs touch the edge */}
-        <div className="mt-12 md:mt-16 lg:mt-20">
-          <FooterWordmark wordmark={footer.wordmark} />
-        </div>
+      {/* Giant cropped wordmark — outside the padded container so it spans the
+          full viewport width at every screen size. No bottom padding. */}
+      <div className="mt-12 md:mt-16 lg:mt-20">
+        <FooterWordmark wordmark={footer.wordmark} />
       </div>
     </footer>
   );

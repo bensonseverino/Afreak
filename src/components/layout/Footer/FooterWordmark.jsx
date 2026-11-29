@@ -49,7 +49,8 @@ export default function FooterWordmark({ wordmark = {} }) {
           height={image.height || undefined}
           loading="lazy"
           decoding="async"
-          className="block h-auto w-full select-none"
+          className="block select-none"
+          style={{ width: '100%', height: 'auto' }}
         />
       </div>
     );
@@ -63,7 +64,8 @@ export default function FooterWordmark({ wordmark = {} }) {
       role="presentation"
       viewBox={`${box.x} 0 ${box.w} ${visibleH}`}
       preserveAspectRatio="xMinYMin meet"
-      className="block h-auto w-full max-h-[28vw] select-none text-white"
+      className="block select-none text-white"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
     >
       <text
         ref={ref}
