@@ -93,9 +93,9 @@ export default function ProductCard({ product, className = '', showWishlist = tr
           className={`h-full w-full ${soldOut ? 'opacity-60' : ''}`}
         />
       </div>
-      {image2 && (
+      {image2?.url && (
         <img
-          src={image2}
+          src={image2.url}
           alt=""
           loading="lazy"
           className="absolute inset-0 h-full w-full object-contain p-[8%] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
