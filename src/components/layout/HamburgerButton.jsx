@@ -29,10 +29,11 @@ export default function HamburgerButton({ open, onClick, ref }) {
       aria-controls="mobile-menu"
       className="group relative -ml-3 h-11 w-11 shrink-0 lg:hidden"
     >
-      <span aria-hidden="true" className="absolute left-3 top-[17px] h-[1.5px] w-[22px] bg-ink" />
+      {/* bg-current inherits the header colour: white over the hero, ink on the solid header. */}
+      <span aria-hidden="true" className="absolute left-3 top-[17px] h-[1.5px] w-[22px] bg-current" />
       <span
         aria-hidden="true"
-        className="absolute left-3 top-[26px] h-[1.5px] w-[14px] bg-ink transition-[width] duration-150 group-hover:w-[22px] group-active:w-[22px]"
+        className="absolute left-3 top-[26px] h-[1.5px] w-[14px] bg-current transition-[width] duration-150 group-hover:w-[22px] group-active:w-[22px]"
       />
     </button>
   );
