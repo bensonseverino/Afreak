@@ -7,6 +7,8 @@ export default function NewsletterBand() {
   const config = home?.newsletter ?? {};
   const imageUrl = config.image?.url;
 
+  if (config.showBand === false) return null;
+
   return (
     <section className="relative overflow-hidden bg-ink text-paper on-dark" aria-labelledby="newsletter-title">
       {imageUrl && (

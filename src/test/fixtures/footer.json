@@ -1,0 +1,39 @@
+{
+  "blurb": "Custom-printed streetwear built on bold graphics, quality blanks and future-ready essentials.",
+  "columns": [
+    { "id": "cat", "title": "Categories", "type": "categories", "links": [] },
+    {
+      "id": "care",
+      "title": "Customer Care",
+      "type": "links",
+      "links": [
+        { "label": "FAQ", "url": "/faq" },
+        { "label": "Shipping", "url": "/shipping-returns#shipping" },
+        { "label": "Order Status", "url": "/account/orders" },
+        { "label": "Returns & Exchanges", "url": "/shipping-returns#returns" }
+      ]
+    },
+    {
+      "id": "company",
+      "title": "Company",
+      "type": "links",
+      "links": [
+        { "label": "Privacy Policy", "url": "/privacy" },
+        { "label": "Support", "url": "/contact" },
+        { "label": "Terms & Conditions", "url": "/terms" }
+      ]
+    }
+  ],
+  "social": { "instagram": "https://instagram.com/afreak", "x": "https://x.com/afreak" },
+  "phone": "+254 700 000 000",
+  "copyright": "© 2026 Afreak. All rights reserved.",
+  "showCurrency": true,
+  "newsletter": {
+    "headline": "Stay up to date with our new arrivals, trends and promotions.",
+    "placeholder": "Email address",
+    "consentLabel": "I agree to the {privacy}",
+    "consentRequired": true,
+    "successMessage": "Thanks for subscribing!"
+  },
+  "wordmark": { "source": "text", "text": "Afreak", "mediaId": null, "image": null, "crop": 0.16 }
+}

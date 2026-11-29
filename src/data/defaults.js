@@ -74,6 +74,7 @@ export const DEFAULT_COLLECTIONS = {
 };
 
 export const DEFAULT_NEWSLETTER = {
+  showBand: true,
   title: 'Sign Up to Our Newsletter',
   subtitle: 'Get the latest drops and exclusive offers straight to your inbox.',
   placeholder: 'Enter your email',
@@ -113,6 +114,14 @@ export const DEFAULT_FOOTER_V2 = {
   phone: '',
   copyright: '© {year} Afreak. All rights reserved.',
   showCurrency: true,
+  newsletter: {
+    headline: 'Stay up to date with our new arrivals, trends and promotions.',
+    placeholder: 'Email address',
+    consentLabel: 'I agree to the {privacy}',
+    consentRequired: true,
+    successMessage: 'Thanks for subscribing!',
+  },
+  wordmark: { source: 'text', text: 'Afreak', mediaId: null, image: null, crop: 0.16 },
 };
 
 export const DEFAULT_CURRENCY = { code: 'KES', locale: 'en-KE' };

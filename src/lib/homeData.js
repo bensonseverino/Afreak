@@ -124,6 +124,12 @@ function normalizeFooter(footer, mapImage) {
     ...footer,
     columns,
     social: { ...base.social, ...(footer.social ?? {}) },
+    newsletter: { ...base.newsletter, ...(footer.newsletter ?? {}) },
+    wordmark: {
+      ...base.wordmark,
+      ...(footer.wordmark ?? {}),
+      image: mapImage(footer.wordmark?.image),
+    },
     copyright: String(footer.copyright ?? base.copyright).replace(/\{year\}/g, String(new Date().getFullYear())),
     image: mapImage(footer.image),
   };
