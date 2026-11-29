@@ -118,7 +118,8 @@ export default function Navbar() {
               <img
                 src={logoSrc}
                 alt={storeName}
-                className={`h-7 w-auto object-contain ${invertLogo ? 'invert' : ''}`}
+                className={`object-contain ${invertLogo ? 'invert' : ''}`}
+                style={{ height: 28, width: 'auto' }}
               />
             </Link>
 
