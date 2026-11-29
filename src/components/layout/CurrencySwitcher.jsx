@@ -117,8 +117,8 @@ export default function CurrencySwitcher() {
         aria-expanded={open}
         aria-controls="header-currency-menu"
         aria-label={`Change currency, currently ${meta.name}`}
-        className={`relative inline-flex h-11 items-center gap-1.5 px-2 font-sans font-medium uppercase text-xs tracking-label transition-colors ${
-          open ? 'text-ink' : 'text-ink hover:text-graphite'
+        className={`relative inline-flex h-11 items-center gap-1.5 rounded-pill px-3 font-sans font-medium text-[13px] transition-opacity ${
+          open ? 'opacity-100' : 'hover:opacity-70'
         }`}
       >
         <span className="tabular-nums">
@@ -132,7 +132,7 @@ export default function CurrencySwitcher() {
           size={14}
           className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
         />
-        {open && <span aria-hidden="true" className="absolute bottom-0 left-2 right-2 h-[1.5px] bg-ink" />}
+        {open && <span aria-hidden="true" className="absolute bottom-0 left-3 right-3 h-[1.5px] bg-current" />}
       </button>
 
       {open && (

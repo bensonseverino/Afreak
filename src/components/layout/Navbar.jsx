@@ -5,6 +5,7 @@ import Icon from '../ui/Icon';
 import HamburgerButton from './HamburgerButton';
 import CategoriesDropdown from './CategoriesDropdown';
 import SearchOverlay from './SearchOverlay';
+import CurrencySwitcher from './CurrencySwitcher';
 import { useCart } from '../../context/CartContext';
 import { useUI } from '../../context/UIContext';
 import { useIsSignedIn } from '../../hooks/useCustomer';
@@ -155,8 +156,9 @@ export default function Navbar() {
             )}
           </Link>
 
-          {/* Right: search, cart, account */}
+          {/* Right: currency, search, cart, account */}
           <div className="flex items-center gap-1 md:gap-3 lg:flex-1 lg:justify-end">
+            <CurrencySwitcher />
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
