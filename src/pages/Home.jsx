@@ -3,10 +3,9 @@ import Hero from '../components/home/Hero';
 import NewArrivals from '../components/home/NewArrivals';
 import PromoBanner from '../components/home/PromoBanner';
 import FeaturedCollections from '../components/home/FeaturedCollections';
-import NewsletterBand from '../components/home/NewsletterBand';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 
-/** Homepage (§4): announcement → hero → arrivals → promo → bento → newsletter → footer. */
+/** Homepage: announcement → hero → arrivals → promo → bento → footer newsletter. */
 export default function Home() {
   // SEO (spec §11): Organization + WebSite with a SearchAction.
   useEffect(() => {
@@ -46,7 +45,6 @@ export default function Home() {
       <NewArrivals />
       <PromoBanner />
       <FeaturedCollections />
-      <NewsletterBand />
     </>
   );
 }
