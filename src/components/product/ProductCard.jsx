@@ -9,7 +9,8 @@ import Placeholder from '../ui/Placeholder';
 import { useWishlist } from '../../hooks/useWishlist';
 import { useCart } from '../../context/CartContext';
 import { paths } from '../../lib/productPaths';
-import { fetchProductDetail } from '../../lib/catalog';
+import { fetchProductDetail, useShell } from '../../lib/catalog';
+import defaultPlaceholder from '../../assets/product-placeholder.svg';
 
 /**
  * Product card v2 (§4.4): rounded tile, second image on hover, badge, wishlist
@@ -27,7 +28,9 @@ export default function ProductCard({ product, className = '', showWishlist = tr
   const [adding, setAdding] = useState(false);
   const { has, toggle } = useWishlist();
   const { addItem, openDrawer } = useCart();
+  const { shell } = useShell();
   const wished = has(product.id);
+  const placeholderUrl = shell?.productPlaceholder?.image?.url || defaultPlaceholder;
 
   const colorList = (Array.isArray(colors) ? colors : []).map((color) => ({
     ...color,
@@ -37,7 +40,7 @@ export default function ProductCard({ product, className = '', showWishlist = tr
   const selected = activeColor
     ? colorList.find((color) => color.name === activeColor)
     : colorList[0];
-  const tileImage = selected?.url ?? images[0] ?? null;
+  const tileImage = selected?.url ?? images[0] ?? placeholderUrl;
   const productPath = paths.product(slug);
   const showFromPrice = priceFrom && priceFrom !== price;
   const badgeLabel = soldOut ? { label: 'Sold out', tone: 'sold' } : badge;

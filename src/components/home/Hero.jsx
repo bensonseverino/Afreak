@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import Button from '../ui/Button';
 import Skeleton from '../ui/Skeleton';
 import { ContentUnavailable, FallbackNotice } from '../ui/ContentState';
-import { useHome } from '../../lib/catalog';
+import { useHome, useShell } from '../../lib/catalog';
+import defaultPlaceholder from '../../assets/product-placeholder.svg';
 
 /**
  * Full-bleed homepage hero (§4.3).
@@ -43,6 +44,8 @@ function SlideCta({ slide, darkText }) {
 
 export default function Hero() {
   const { home, isPending, isError, refetch } = useHome();
+  const { shell } = useShell();
+  const fallbackImage = shell?.productPlaceholder?.image?.url || defaultPlaceholder;
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchStart = useRef(null);
@@ -137,7 +140,7 @@ export default function Hero() {
               <source media="(max-width: 767px)" srcSet={item.mobileImage.url} />
             )}
             <img
-              src={item.image?.url}
+              src={item.image?.url || fallbackImage}
               alt={item.image?.alt || item.title}
               width={item.image?.width ?? undefined}
               height={item.image?.height ?? undefined}

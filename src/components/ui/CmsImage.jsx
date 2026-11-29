@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import Placeholder from './Placeholder';
+import { useShell } from '../../lib/catalog';
+import defaultPlaceholder from '../../assets/product-placeholder.svg';
 
 /**
  * CMS image (CMS CONNECTION FIX §5.4).
  *
  * Handles the three ways a CMS image breaks (cause C-8): no image row at all,
- * an empty URL, or a URL that 404s. Every case renders a labelled placeholder
- * and warns the console with the exact failing URL, so a broken media key is
- * never an invisible gap.
+ * an empty URL, or a URL that 404s. Every case renders the CMS-editable
+ * placement image (or the bundled default), so a missing/broken media key is
+ * never an invisible gap. The failing URL is still warned in the console.
  */
 export default function CmsImage({
   image,
@@ -20,14 +22,18 @@ export default function CmsImage({
   grayscale = false,
 }) {
   const [failed, setFailed] = useState(false);
+  const { shell } = useShell();
   const src = image?.url || null;
   const label = image?.alt || alt || 'IMAGE';
+  const fallback = shell?.productPlaceholder?.image?.url || defaultPlaceholder;
 
   if (!src || failed) {
     return (
       <Placeholder
         ratio={ratio}
-        label={failed ? 'IMAGE UNAVAILABLE' : label}
+        label=""
+        src={fallback}
+        alt={shell?.productPlaceholder?.alt || label}
         className={className}
       />
     );

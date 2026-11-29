@@ -11,6 +11,13 @@
 
 /* --- v2 homepage defaults ------------------------------------------------ */
 
+/** Default placement image for slots with no CMS media (overridable in /admin/homepage). */
+export const DEFAULT_PRODUCT_PLACEHOLDER = {
+  mediaId: null,
+  image: null,
+  alt: '',
+};
+
 export const DEFAULT_BRAND = {
   name: 'AFREAK',
   logo: null,
@@ -117,6 +124,7 @@ export const DEFAULT_LISTING_PAGES = {
 
 export const DEFAULT_SHELL = {
   version: null,
+  productPlaceholder: DEFAULT_PRODUCT_PLACEHOLDER,
   brand: DEFAULT_BRAND,
   announcement: DEFAULT_ANNOUNCEMENT,
   nav: DEFAULT_NAV,

@@ -20,6 +20,7 @@ import {
   DEFAULT_NEW_ARRIVALS,
   DEFAULT_NEWSLETTER,
   DEFAULT_PROMO_BANNER,
+  DEFAULT_PRODUCT_PLACEHOLDER,
   DEFAULT_SHELL,
 } from '../data/defaults';
 
@@ -201,6 +202,11 @@ export function normalizeHome(data, { mapImage, mapCards }) {
   return {
     version: typeof d.version === 'number' ? d.version : null,
     isFallback: !v2,
+    productPlaceholder: {
+      ...DEFAULT_PRODUCT_PLACEHOLDER,
+      ...(isObject(d.productPlaceholder) ? d.productPlaceholder : {}),
+      image: mapImage(d.productPlaceholder?.image),
+    },
     brand: {
       ...brand,
       logo: mapImage(brand.logo ?? brand.logoMediaId),
@@ -236,6 +242,11 @@ export function normalizeShell(data, { mapImage }) {
   return {
     ...DEFAULT_SHELL,
     version: typeof d.version === 'number' ? d.version : null,
+    productPlaceholder: {
+      ...DEFAULT_PRODUCT_PLACEHOLDER,
+      ...(isObject(d.productPlaceholder) ? d.productPlaceholder : {}),
+      image: mapImage(d.productPlaceholder?.image),
+    },
     brand: {
       ...brand,
       logo: mapImage(brand.logo ?? brand.logoMediaId),
