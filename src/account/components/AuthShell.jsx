@@ -21,7 +21,7 @@ export default function AuthShell({ children }) {
           <p className="mt-6 max-w-xs text-[14px] text-paper/70 leading-relaxed">
             Sign in to track every drop from production to your door.
           </p>
-          <span className="mt-8 block w-16 h-0.5 bg-volt" aria-hidden="true" />
+          <span className="mt-8 block w-16 h-0.5 bg-paper" aria-hidden="true" />
         </div>
         <p className="text-[12px] text-paper/50">© 2026 AFREAK</p>
       </div>

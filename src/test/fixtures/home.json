@@ -1,0 +1,89 @@
+{
+  "version": 142,
+  "brand": { "name": "AFREAK", "logo": null, "logoLight": null },
+  "announcement": {
+    "active": true,
+    "text": "New season coming soon! 10% off for newsletter subscribers",
+    "badge": "New",
+    "linkLabel": "Shop now",
+    "linkUrl": "/new"
+  },
+  "nav": [
+    { "id": "categories", "type": "categories", "label": "Categories", "url": "/shop", "active": true },
+    { "id": "promotions", "type": "link", "label": "Promotions", "url": "/promotions", "active": true },
+    { "id": "new", "type": "link", "label": "New", "url": "/new", "active": true }
+  ],
+  "categories": [
+    { "slug": "hoodies", "name": "Hoodies", "count": 12, "image": null },
+    { "slug": "outerwear", "name": "Outerwear", "count": 8, "image": null }
+  ],
+  "hero": [
+    {
+      "id": 1,
+      "title": "Designed for the undefined",
+      "subtitle": "Minimal design. Maximum impact.",
+      "ctaLabel": "Shop Now",
+      "ctaUrl": "/shop",
+      "overlayPct": 45,
+      "textTheme": "light",
+      "image": { "url": "/media/hero.jpg", "alt": "", "width": 1920, "height": 1080 },
+      "mobileImage": null
+    }
+  ],
+  "newArrivals": {
+    "title": "New Arrivals",
+    "subtitle": "Fresh drops, printed and ready to wear.",
+    "ctaLabel": "See All",
+    "ctaUrl": "/new",
+    "items": []
+  },
+  "promoBanner": {
+    "active": true,
+    "layout": "image-left",
+    "theme": "light",
+    "image": null,
+    "title": "Find your perfect look in our latest sale",
+    "body": "Limited-time prices on selected pieces.",
+    "kicker": "Come and enjoy the sale!",
+    "bigText": "30%",
+    "ctaLabel": "Shop the Sale",
+    "ctaUrl": "/promotions"
+  },
+  "collections": {
+    "title": "Featured Collections",
+    "subtitle": "Browse our collections and find the pieces that fit your style.",
+    "tiles": [
+      { "id": 1, "label": "Footwear", "url": "/shop?category=footwear", "buttonLabel": "Shop Now", "image": null },
+      { "id": 2, "label": "Jackets", "url": "/shop?category=outerwear", "buttonLabel": "Shop Now", "image": null },
+      { "id": 3, "label": "Accessories", "url": "/shop?category=accessories", "buttonLabel": "Shop Now", "image": null },
+      { "id": 4, "label": "Headwear", "url": "/shop?category=accessories", "buttonLabel": "Shop Now", "image": null },
+      { "id": 5, "label": "Bags", "url": "/shop?category=accessories", "buttonLabel": "Shop Now", "image": null },
+      { "id": 6, "label": "Bottoms", "url": "/shop?category=pants", "buttonLabel": "Shop Now", "image": null }
+    ]
+  },
+  "newsletter": {
+    "title": "Sign Up to Our Newsletter",
+    "subtitle": "Get the latest drops and exclusive offers straight to your inbox.",
+    "placeholder": "Enter your email",
+    "buttonLabel": "Submit",
+    "successMessage": "Thanks for subscribing!",
+    "image": null
+  },
+  "footer": {
+    "blurb": "Custom-printed streetwear built on bold graphics, quality blanks and future-ready essentials.",
+    "columns": [
+      { "id": "cat", "title": "Categories", "type": "categories", "links": [] },
+      { "id": "care", "title": "Customer Care", "type": "links", "links": [{ "label": "FAQ", "url": "/faq" }] },
+      { "id": "company", "title": "Company", "type": "links", "links": [{ "label": "Support", "url": "/contact" }] }
+    ],
+    "social": { "instagram": "https://instagram.com/example" },
+    "phone": "",
+    "copyright": "© 2026 Afreak. All rights reserved.",
+    "showCurrency": true
+  },
+  "currency": { "code": "KES", "locale": "en-KE" },
+  "listingPages": {
+    "new": { "title": "New Arrivals", "subtitle": "" },
+    "promotions": { "title": "Promotions", "subtitle": "" }
+  }
+}

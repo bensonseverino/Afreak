@@ -5,7 +5,7 @@ export default function Toast({ open, message, actionLabel, onAction, onClose })
   if (!open) return null;
   return (
     <div
-      className="fixed left-1/2 -translate-x-1/2 bottom-24 lg:bottom-8 z-[80] w-[calc(100%-2rem)] max-w-sm bg-ink text-paper px-4 py-3 flex items-center gap-4"
+      className="fixed left-1/2 -translate-x-1/2 bottom-24 lg:bottom-8 z-[var(--z-toast)] w-[calc(100%-2rem)] max-w-sm bg-ink text-paper px-5 py-3 rounded-pill flex items-center gap-4"
       role="status"
       aria-live="polite"
     >
@@ -13,7 +13,7 @@ export default function Toast({ open, message, actionLabel, onAction, onClose })
       {actionLabel && (
         <button
           onClick={onAction}
-          className="font-sans font-semibold uppercase text-[12px] tracking-label text-volt shrink-0"
+          className="font-sans font-semibold text-[13px] text-paper shrink-0"
           type="button"
         >
           {actionLabel}

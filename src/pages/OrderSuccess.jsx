@@ -57,7 +57,7 @@ export default function OrderSuccess() {
     <div className="min-h-screen bg-paper">
       <div className="max-w-wide mx-auto px-4 md:px-6 lg:px-8 py-12 lg:py-20">
         <div className="max-w-xl mx-auto text-center">
-          <span className="inline-flex w-16 h-16 bg-ink items-center justify-center text-volt">
+          <span className="inline-flex w-16 h-16 bg-ink items-center justify-center text-paper">
             <Icon name="check" size={32} />
           </span>
           <h1 className="font-display font-black uppercase text-[40px] md:text-[48px] leading-none text-ink mt-6">

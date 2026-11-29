@@ -1,60 +1,51 @@
 /**
- * Single source of truth for site navigation.
- * Used by the desktop nav, the mobile/tablet menu and the menu footer, so the
- * storefront can never drift between them.
- * Spec: `AFREAK_HAMBURGER_MENU_SPEC.md` §6.2.
+ * Storefront navigation defaults (homepage redesign §5).
+ *
+ * The header/menu read the CMS `home.nav` first; this file is the fallback and
+ * the single place where the storefront's own link vocabulary lives. Links to
+ * removed pages (Blog, Find Store, Lookbook, About, Journal, Sustainability,
+ * Custom Print, Size Guide) are deliberately absent.
  */
 
 export const primaryNav = [
-  { label: 'Shop', to: '/shop', children: 'categories' }, // children come from GET /api/categories
-  { label: 'Lookbook', to: '/lookbook' },
-  { label: 'Custom print', to: '/shop?customizable=1' },
-  { label: 'About', to: '/about' },
-  { label: 'Journal', to: '/journal' },
-  { label: 'Contact', to: '/contact' },
+  { label: 'Categories', to: '/shop', children: 'categories' },
+  { label: 'Promotions', to: '/promotions' },
+  { label: 'New', to: '/new' },
 ];
 
-// Always shown at the top of the SHOP accordion.
 export const staticShopLinks = [
   { label: 'All products', to: '/shop' },
-  { label: 'New arrivals', to: '/shop?new=1' },
+  { label: 'New arrivals', to: '/new' },
+  { label: 'Promotions', to: '/promotions' },
 ];
 
 export const secondaryNav = [
-  { label: 'Wishlist', to: '/account/wishlist' },
   { label: 'Orders', to: '/account/orders' },
-  { label: 'Size guide', to: '/size-guide' },
-  { label: 'Shipping & returns', to: '/shipping-returns' },
+  { label: 'Support', to: '/contact' },
   { label: 'FAQ', to: '/faq' },
+  { label: 'Shipping & Returns', to: '/shipping-returns' },
 ];
 
-export const menuSocials = [
-  { name: 'instagram', label: 'Instagram', href: '#' },
-  { name: 'x', label: 'X', href: '#' },
-  { name: 'youtube', label: 'YouTube', href: '#' },
-  { name: 'pinterest', label: 'Pinterest', href: '#' },
-];
+// Social links come from the CMS footer; no placeholder URLs in the menu.
+export const menuSocials = [];
 
-// Fallbacks — the menu must open instantly and never block on the network (§6.6).
 export const MENU_FEATURE_FALLBACK = {
-  eyebrow: 'New collection SS26',
-  title: 'Shop the drop',
-  url: '/shop?new=1',
-  mediaId: null,
+  eyebrow: 'Shop the drop',
+  title: 'New arrivals',
+  url: '/new',
+  image: null,
 };
 
-// Mirrors `settings.shipping.thresholdCents` (KSh 15,000) until the CMS answers.
 export const FREE_SHIPPING_THRESHOLD_CENTS = 1500000;
 
-/**
- * Active-link test that understands query-string targets such as
- * `/shop?customizable=1` and nested routes such as `/account/orders/123`.
- */
 export function isNavActive(to, { pathname, search }) {
-  const [toPath, toSearch] = String(to).split('?');
-  if (toSearch) {
-    return pathname === toPath && String(search || '').includes(toSearch);
-  }
-  if (pathname === toPath) return true;
-  return toPath !== '/' && pathname.startsWith(`${toPath}/`);
+  if (!to) return false;
+  const [path, query] = to.split('?');
+  if (path !== '/' && pathname !== path && !pathname.startsWith(`${path}/`)) return false;
+  if (!query) return path === '/' ? pathname === '/' : true;
+  const current = new URLSearchParams(search);
+  return query.split('&').every((part) => {
+    const [key, value] = part.split('=');
+    return current.get(key) === (value ?? '');
+  });
 }

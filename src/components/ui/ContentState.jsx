@@ -21,7 +21,7 @@ export function FallbackNotice({ show = false, section, reason = 'is empty', cla
 
   return (
     <div
-      className={`mb-4 inline-block bg-volt px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-label text-ink ${className}`}
+      className={`mb-4 inline-block border border-line bg-paper px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-label text-ink rounded-pill ${className}`}
     >
       FALLBACK CONTENT: {section} {reason}
     </div>

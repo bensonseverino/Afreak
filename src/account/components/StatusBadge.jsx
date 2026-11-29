@@ -20,7 +20,7 @@ export default function StatusBadge({ status, className = '' }) {
 
   return (
     <span className={`${base} ${skin} ${className}`}>
-      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${meta.filled ? 'bg-volt' : meta.dot}`} aria-hidden="true" />
+      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${meta.filled ? 'bg-paper' : meta.dot}`} aria-hidden="true" />
       {meta.label}
     </span>
   );

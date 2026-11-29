@@ -33,7 +33,7 @@ export default function Drawer({ open, onClose, title, children, footer, variant
       <div className="absolute inset-0 bg-ink/50" onClick={onClose} />
       <div
         ref={panelRef}
-        className={`absolute ${position} bg-paper flex flex-col overscroll-contain ${borderClass} ${panelClassName}`}
+        className={`absolute ${position} bg-paper flex flex-col overscroll-contain rounded-t-tile md:rounded-none ${borderClass} ${panelClassName}`}
       >
         {variant !== 'right' && (
           <div className="md:hidden pt-3 flex justify-center shrink-0" aria-hidden="true">

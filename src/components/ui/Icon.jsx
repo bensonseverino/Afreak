@@ -319,6 +319,17 @@ const icons = {
       <path d="M12 12v9" />
     </svg>
   ),
+  facebook: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v5h4v-5h3l1-4h-4V8a1 1 0 0 1 1-1z" />
+    </svg>
+  ),
+  tiktok: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14 3v11a4 4 0 1 1-4-4" />
+      <path d="M14 3c.5 2.5 2 4 4.5 4" />
+    </svg>
+  ),
 };
 
 export default function Icon({ name, className = "", size = 24, ...props }) {

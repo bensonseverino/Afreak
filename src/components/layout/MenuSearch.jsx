@@ -28,7 +28,7 @@ export default function MenuSearch({ stagger, onNavigate }) {
       <label htmlFor="menu-search" className="sr-only">
         Search products
       </label>
-      <div className="flex items-center gap-3 border-b border-white/30 focus-within:border-volt">
+      <div className="flex items-center gap-3 border-b border-white/30 focus-within:border-paper">
         <input
           id="menu-search"
           type="search"
@@ -43,7 +43,7 @@ export default function MenuSearch({ stagger, onNavigate }) {
         <button
           type="submit"
           aria-label="Search"
-          className="flex h-11 w-11 shrink-0 items-center justify-center text-paper hover:text-volt"
+          className="flex h-11 w-11 shrink-0 items-center justify-center text-paper hover:text-paper"
         >
           <Icon name="search" size={22} />
         </button>

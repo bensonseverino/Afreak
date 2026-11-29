@@ -13,7 +13,7 @@ export default function MenuFooter({ stagger }) {
       style={{ '--i': stagger }}
     >
       <p className="flex items-center gap-2 font-sans text-[11px] font-semibold uppercase tracking-label text-white/60">
-        <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-volt" />
+        <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-paper" />
         <span>
           Free shipping worldwide over <Price amount={threshold} />
         </span>
@@ -26,7 +26,7 @@ export default function MenuFooter({ stagger }) {
               <a
                 href={social.href}
                 aria-label={social.label}
-                className="flex h-11 w-11 items-center justify-center text-white/70 transition-colors hover:text-volt"
+                className="flex h-11 w-11 items-center justify-center text-white/70 transition-colors hover:text-paper"
               >
                 <Icon name={social.name} size={20} />
               </a>

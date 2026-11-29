@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useProducts } from '../lib/catalog';
+import { useProducts, useShell } from '../lib/catalog';
+import useDocumentMeta from '../hooks/useDocumentMeta';
 import FilterSidebar from '../components/shop/FilterSidebar';
 import SortSelect from '../components/shop/SortSelect';
 import PromoBanner from '../components/shop/PromoBanner';
@@ -19,18 +20,32 @@ const sortOptions = [
   { value: 'price-asc', label: 'Price: Low to High' },
   { value: 'price-desc', label: 'Price: High to Low' },
   { value: 'newest', label: 'Newest' },
+  { value: 'discount', label: 'Biggest discount' },
 ];
 
-export default function Shop({ category: categoryParam }) {
+/** `/new` and `/promotions` are preset views of this page, not separate grids. */
+export default function Shop({ category: categoryParam, preset }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { format } = useCurrency();
   const { categories: shopCategories } = useCategories();
+  const { shell } = useShell();
+
+  const presetNew = preset === 'new';
+  const presetPromotions = preset === 'promotions';
+  const presetPath = presetNew ? '/new' : presetPromotions ? '/promotions' : '/shop';
+  const pageInfo = shell?.listingPages?.[preset] ?? { title: presetNew ? 'New Arrivals' : 'Promotions', subtitle: '' };
+
+  useDocumentMeta(
+    `${pageInfo.title || 'Shop'} | Afreak`,
+    pageInfo.subtitle || 'Shop custom-printed streetwear and accessories from Afreak.',
+  );
 
   // URL facets drive the grid, so every link into /shop is shareable:
   //   ?category=hoodies · ?new=1 · ?customizable=1 · ?q=hoodie · ?page=2
   const urlCategory = searchParams.get('category') || categoryParam || '';
   const urlQuery = searchParams.get('q') || '';
-  const urlNew = searchParams.get('new') === '1';
+  const urlNew = presetNew || searchParams.get('new') === '1';
+  const urlOnSale = presetPromotions || searchParams.get('onSale') === '1';
   const urlCustomizable = searchParams.get('customizable') === '1';
   const page = Math.max(1, Number(searchParams.get('page')) || 1);
 
@@ -43,7 +58,9 @@ export default function Shop({ category: categoryParam }) {
     customizable: urlCustomizable,
     q: urlQuery,
   });
-  const [sortBy, setSortBy] = useState(urlNew ? 'newest' : 'popular');
+  const [sortBy, setSortBy] = useState(
+    presetPromotions ? 'discount' : urlNew ? 'newest' : 'popular',
+  );
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
 
   // Re-seed when a link (header, menu, footer) changes the URL facets.
@@ -56,8 +73,9 @@ export default function Shop({ category: categoryParam }) {
       customizable: urlCustomizable,
       q: urlQuery,
     }));
-    if (urlNew) setSortBy('newest');
-  }, [urlCategory, urlQuery, urlNew, urlCustomizable]);
+    if (presetPromotions) setSortBy('discount');
+    else if (urlNew) setSortBy('newest');
+  }, [urlCategory, urlQuery, urlNew, urlCustomizable, presetPromotions]);
 
   // Any filter or sort change sends us back to the first page. The previous
   // key is tracked so a plain ?page=2 deep link is left alone on mount.
@@ -76,7 +94,8 @@ export default function Shop({ category: categoryParam }) {
     () => ({
       category: filters.category?.length ? filters.category : undefined,
       q: filters.q || undefined,
-      newOnly: filters.newOnly,
+      newOnly: filters.newOnly || presetNew,
+      onSale: urlOnSale,
       customizable: filters.customizable,
       colors: filters.color ? [filters.color] : undefined,
       sizes: filters.size?.length ? filters.size : undefined,
@@ -86,7 +105,7 @@ export default function Shop({ category: categoryParam }) {
       page,
       limit: ITEMS_PER_PAGE,
     }),
-    [filters, sortBy, page]
+    [filters, sortBy, page, presetNew, urlOnSale]
   );
 
   const { products, meta, isPending } = useProducts(params);
@@ -185,10 +204,21 @@ export default function Shop({ category: categoryParam }) {
               <Link to="/" className="text-graphite hover:text-ink transition-colors link-underline">HOME</Link>
             </li>
             <li className="text-graphite">/</li>
-            <li>
-              <Link to="/shop" className="text-graphite hover:text-ink transition-colors link-underline">SHOP</Link>
-            </li>
-            {categoryParam || activeCategorySlug ? (
+            {!preset && (
+              <>
+                <li className="text-graphite">/</li>
+                <li>
+                  <Link to="/shop" className="text-graphite hover:text-ink transition-colors link-underline">SHOP</Link>
+                </li>
+              </>
+            )}
+            {preset && (
+              <>
+                <li className="text-graphite">/</li>
+                <li className="font-medium text-ink">{pageInfo.title}</li>
+              </>
+            )}
+            {!preset && (categoryParam || activeCategorySlug) ? (
               <>
                 <li className="text-graphite">/</li>
                 <li className="text-ink font-medium uppercase tracking-label">{categoryName}</li>
@@ -198,8 +228,18 @@ export default function Shop({ category: categoryParam }) {
         </div>
       </nav>
 
+      {/* Preset header band (§6) */}
+      {preset && (
+        <div className="border-b border-line bg-mist">
+          <div className="mx-auto max-w-content px-5 py-10 md:px-8 md:py-14">
+            <h1 className="text-3xl font-semibold tracking-[-0.02em] md:text-[40px]">{pageInfo.title}</h1>
+            {pageInfo.subtitle && <p className="mt-2 max-w-xl text-[15px] text-graphite">{pageInfo.subtitle}</p>}
+          </div>
+        </div>
+      )}
+
       {/* Promo Banner */}
-      <PromoBanner />
+      {!preset && <PromoBanner />}
 
       {/* Main Content */}
       <div className="max-w-wide mx-auto px-6 lg:px-8 py-10 lg:py-12">
@@ -254,6 +294,20 @@ export default function Shop({ category: categoryParam }) {
               <div className="py-24 text-center font-sans text-[13px] text-graphite">
                 Loading products…
               </div>
+            ) : products.length === 0 ? (
+              <div className="rounded-tile bg-card px-6 py-16 text-center">
+                <p className="text-[16px] font-medium text-ink">
+                  {presetPromotions ? 'No promotions right now' : 'No products found'}
+                </p>
+                <p className="mt-2 text-[14px] text-graphite">
+                  {presetPromotions
+                    ? 'Check back soon — new deals land every week.'
+                    : 'Try adjusting your filters or browse the full catalogue.'}
+                </p>
+                <Link to="/shop" className="mt-6 inline-block">
+                  <Button variant="solid" size="lg">Shop all</Button>
+                </Link>
+              </div>
             ) : (
               <ProductGrid products={products} columns={{ base: 2, lg: 3 }} />
             )}
@@ -264,7 +318,7 @@ export default function Shop({ category: categoryParam }) {
                 <Pagination
                   currentPage={page}
                   totalPages={totalPages}
-                  baseUrl="/shop"
+                  baseUrl={presetPath}
                   query={paginationQuery}
                 />
               </div>

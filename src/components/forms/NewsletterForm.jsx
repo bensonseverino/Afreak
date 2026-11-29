@@ -16,7 +16,10 @@ export default function NewsletterForm({
   inputClassName = '',
   buttonClassName = '',
   messageClassName = '',
+  errorClassName = 'text-danger',
   placeholder = 'Enter your email',
+  buttonLabel = '',
+  successMessage = "You're on the list. Watch your inbox.",
 }) {
   const id = useId();
   const [email, setEmail] = useState('');
@@ -37,7 +40,7 @@ export default function NewsletterForm({
         body: { email: value, source },
       });
       setStatus('success');
-      setMessage("You're on the list. Watch your inbox.");
+      setMessage(successMessage);
       setEmail('');
     } catch (err) {
       setStatus('error');
@@ -47,6 +50,11 @@ export default function NewsletterForm({
 
   return (
     <div className={className}>
+      {status === 'success' ? (
+        <p role="status" aria-live="polite" className={messageClassName}>
+          {message}
+        </p>
+      ) : (
       <form
         className={`${formClassName || 'flex flex-col sm:flex-row gap-2'}`}
         onSubmit={submit}
@@ -67,24 +75,29 @@ export default function NewsletterForm({
           disabled={status === 'loading'}
           className={inputClassName}
         />
+        {/* Honeypot: bots fill it, people never see it. */}
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
         <button
           type="submit"
           disabled={status === 'loading'}
           aria-label={status === 'loading' ? 'Subscribing' : 'Subscribe'}
-          className={`${buttonClassName} disabled:opacity-60`}
+          className={`${buttonClassName} disabled:cursor-not-allowed disabled:opacity-60`}
         >
           {status === 'loading' ? (
-            <span className="text-[10px] font-semibold uppercase">…</span>
+            <span className="text-[14px] font-semibold">…</span>
+          ) : buttonLabel ? (
+            <span className="text-[14px] font-semibold">{buttonLabel}</span>
           ) : (
             <Icon name="arrowRight" size={20} />
           )}
         </button>
       </form>
-      {message && (
+      )}
+      {message && status !== 'success' && (
         <p
           role="status"
           aria-live="polite"
-          className={`${messageClassName} ${status === 'error' ? 'text-danger' : ''}`}
+          className={`mt-3 ${messageClassName} ${status === 'error' ? errorClassName : ''}`}
         >
           {message}
         </p>

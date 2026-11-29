@@ -1,45 +1,24 @@
-import { Outlet } from 'react-router-dom';
-import { useEffect } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
-import PromoBar from './PromoBar';
-import Price from '../ui/Price';
-import { useHome } from '../../lib/catalog';
-import { useShippingThreshold } from '../../hooks/useMenuData';
-import { DEFAULT_PROMO_BAR } from '../../data/defaults';
+import AnnouncementBar from './AnnouncementBar';
+import { useShell } from '../../lib/catalog';
 
+/**
+ * App shell (§4.0). The announcement bar scrolls away; the header stays fixed.
+ * On `/` the hero is full-bleed under the transparent header, so `main` has no
+ * top padding there. Every other route keeps the header-height offset.
+ */
 export default function Layout() {
-  // Scroll to top on route change
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  const { home } = useHome();
-  const threshold = useShippingThreshold();
-
-  // Promo bar: CMS text wins; `active: false` hides the bar entirely (the CMS
-  // is the switch). A brand-new store shows the shipping-message fallback.
-  const promoBar = home?.promoBar ?? null;
-  const promoBarHidden = promoBar ? promoBar.active === false || !promoBar.text : false;
-  const promoBarText = promoBar?.text || DEFAULT_PROMO_BAR.text;
+  const { pathname } = useLocation();
+  const { shell } = useShell();
+  const isHome = pathname === '/';
 
   return (
-    <div className="min-h-screen flex flex-col bg-paper">
-      <PromoBar
-        hidden={promoBarHidden}
-        isFallback={!promoBar?.text}
-        message={
-          promoBar?.text ? (
-            promoBar.text
-          ) : (
-            <>
-              FREE SHIPPING WORLDWIDE ON ORDERS OVER <Price amount={threshold} />
-            </>
-          )
-        }
-      />
+    <div className="flex min-h-screen flex-col bg-paper">
+      <AnnouncementBar announcement={shell?.announcement} />
       <Navbar />
-      <main className="flex-1 pt-16 md:pt-[72px] lg:pt-20">
+      <main className={isHome ? 'flex-1' : 'flex-1 pt-16 md:pt-[72px]'}>
         <Outlet />
       </main>
       <Footer />

@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 
 // Label + control + inline error. `as` = 'input' | 'textarea' | 'select'.
 const Field = forwardRef(function Field(
-  { label, error, hint, id, required, as = 'input', className = '', children, ...props },
+  { label, error, hint, id, required, as = 'input', pill = false, className = '', children, ...props },
   ref
 ) {
   const Comp = as;
@@ -23,8 +23,8 @@ const Field = forwardRef(function Field(
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={`w-full min-h-[52px] px-4 py-3 bg-paper text-base text-ink border outline-none transition-colors placeholder:text-stone focus:border-ink focus:ring-2 focus:ring-ink ${
-          error ? 'border-danger focus:border-danger focus:ring-danger' : 'border-line'
-        }`}
+          pill ? 'rounded-pill h-12 min-h-12 text-[15px]' : 'rounded-xl'
+        } ${error ? 'border-danger focus:border-danger focus:ring-danger' : 'border-line'}`}
         {...props}
       >
         {children}

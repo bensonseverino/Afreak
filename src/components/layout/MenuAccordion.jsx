@@ -34,13 +34,13 @@ export default function MenuAccordion({
             {String(number).padStart(2, '0')}
           </span>
           <span
-            className={`menu-label flex-1 font-display text-[clamp(2.25rem,11vw,3.5rem)] font-black uppercase leading-[0.95] tracking-tight transition-transform duration-150 md:text-6xl ${
-              active ? 'text-volt' : 'text-paper'
+            className={`menu-label flex-1 font-sans text-4xl font-semibold leading-[1.05] tracking-[-0.02em] md:text-5xl transition-transform duration-150 md:text-6xl ${
+              active ? 'text-paper' : 'text-paper'
             }`}
           >
             {label}
           </span>
-          {active && <span aria-hidden="true" className="h-2 w-2 shrink-0 bg-volt" />}
+          {active && <span aria-hidden="true" className="h-2 w-2 shrink-0 bg-paper" />}
         </Link>
 
         <button
@@ -49,7 +49,7 @@ export default function MenuAccordion({
           aria-expanded={open}
           aria-controls={panelId}
           aria-label={`${open ? 'Hide' : 'Show'} ${label} categories`}
-          className="flex w-14 shrink-0 items-center justify-center text-paper transition-colors hover:text-volt md:w-16"
+          className="flex w-14 shrink-0 items-center justify-center text-paper transition-colors hover:text-paper md:w-16"
         >
           <Icon
             name="plus"

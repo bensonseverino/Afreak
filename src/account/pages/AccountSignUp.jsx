@@ -101,7 +101,7 @@ export default function AccountSignUp() {
   if (submitted) {
     return (
       <AuthShell>
-        <span className="inline-flex w-16 h-16 bg-ink items-center justify-center text-volt">
+        <span className="inline-flex w-16 h-16 bg-ink items-center justify-center text-paper">
           <Icon name="check" size={30} />
         </span>
         <h1 className="mt-6 font-display font-extrabold uppercase text-[28px] leading-none text-ink">

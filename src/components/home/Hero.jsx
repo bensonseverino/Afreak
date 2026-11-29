@@ -1,69 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import CmsImage from '../ui/CmsImage';
 import Button from '../ui/Button';
-import Icon from '../ui/Icon';
 import Skeleton from '../ui/Skeleton';
 import { ContentUnavailable, FallbackNotice } from '../ui/ContentState';
 import { useHome } from '../../lib/catalog';
-import { DEFAULT_HERO_SLIDES } from '../../data/defaults';
 
 /**
- * Homepage hero (CMS CONNECTION FIX §5.2).
- *
- * Every piece of copy and the image come from `GET /api/home → heroSlides`
- * (managed at /admin → Content). The three slides that used to be hard-coded
- * here now live in `data/defaults.js` and render only for a brand-new store —
- * and say so on `?debug=1`.
+ * Full-bleed homepage hero (§4.3).
+ * Crossfade carousel with autoplay, dots, swipe and arrow keys. A single slide
+ * has no controls. `textTheme: 'dark'` flips copy/button for a light image.
  */
-
-const MAX_TITLE_LINES = 3;
-
-/** Split a CMS title into at most three stacked display lines. */
-export function titleLines(title, maxLines = MAX_TITLE_LINES) {
-  const words = String(title ?? '').trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [];
-  if (words.length <= maxLines) return words;
-  const perLine = Math.ceil(words.length / maxLines);
-  const lines = [];
-  for (let i = 0; i < words.length; i += perLine) {
-    lines.push(words.slice(i, i + perLine).join(' '));
-  }
-  return lines.slice(0, maxLines);
-}
-
-function isExternal(url) {
-  return /^https?:\/\//i.test(url ?? '');
-}
-
-/** CMS CTA: internal `/path` → router link, `https://…` → external link. */
-function SlideCta({ label, url }) {
-  if (!label || !url) return null;
-  if (url.startsWith('/')) {
-    return (
-      <Link to={url} className="w-full sm:w-auto">
-        <Button size="lg" className="w-full sm:w-auto">
-          {label}
-        </Button>
-      </Link>
-    );
-  }
-  if (isExternal(url)) {
-    return (
-      <Button
-        href={url}
-        size="lg"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="w-full sm:w-auto"
-      >
-        {label}
-      </Button>
-    );
-  }
-  return null;
-}
-
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
@@ -71,195 +17,181 @@ function usePrefersReducedMotion() {
     if (!mq) return undefined;
     setReduced(mq.matches);
     const onChange = (event) => setReduced(event.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
   }, []);
   return reduced;
 }
 
+function SlideCta({ slide, darkText }) {
+  if (!slide.ctaLabel || !slide.ctaUrl) return null;
+  const button = (
+    <Button variant={darkText ? 'solid' : 'light'} size="lg">
+      {slide.ctaLabel}
+    </Button>
+  );
+  if (slide.ctaUrl.startsWith('/')) return <Link to={slide.ctaUrl}>{button}</Link>;
+  if (/^https?:\/\//i.test(slide.ctaUrl)) {
+    return (
+      <a href={slide.ctaUrl} target="_blank" rel="noopener noreferrer">
+        {button}
+      </a>
+    );
+  }
+  return null;
+}
+
 export default function Hero() {
   const { home, isPending, isError, refetch } = useHome();
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
-  const regionRef = useRef(null);
+  const touchStart = useRef(null);
   const reducedMotion = usePrefersReducedMotion();
 
-  const cmsSlides = home?.heroSlides ?? [];
-  const usingFallback = !isPending && !isError && cmsSlides.length === 0;
-  const slides = useMemo(
-    () => (cmsSlides.length ? cmsSlides : DEFAULT_HERO_SLIDES),
-    [cmsSlides],
+  const slides = home?.hero ?? [];
+  const count = slides.length;
+  const isCarousel = count > 1;
+
+  const goTo = useCallback(
+    (index) => {
+      if (!count) return;
+      setCurrent(((index % count) + count) % count);
+    },
+    [count],
   );
-  const slideCount = slides.length;
-  const isCarousel = slideCount > 1;
 
   useEffect(() => {
-    if (currentSlide >= slideCount) setCurrentSlide(0);
-  }, [currentSlide, slideCount]);
+    if (current >= count) setCurrent(0);
+  }, [count, current]);
 
-  const goToSlide = useCallback(
-    (index) => {
-      if (!slideCount) return;
-      setCurrentSlide(((index % slideCount) + slideCount) % slideCount);
-    },
-    [slideCount],
-  );
-
-  // Autoplay: off for a single slide, on hover/focus and for reduced motion.
   useEffect(() => {
     if (!isCarousel || paused || reducedMotion) return undefined;
-    const interval = setInterval(() => {
-      setCurrentSlide((index) => (index + 1) % slideCount);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, [isCarousel, paused, reducedMotion, slideCount]);
-
-  const onKeyDown = (event) => {
-    if (!isCarousel) return;
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      goToSlide(currentSlide - 1);
-    }
-    if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      goToSlide(currentSlide + 1);
-    }
-  };
+    const timer = window.setInterval(() => setCurrent((i) => (i + 1) % count), 6000);
+    return () => window.clearInterval(timer);
+  }, [isCarousel, paused, reducedMotion, count]);
 
   if (isError) {
     return (
-      <section
-        className="relative min-h-[420px] lg:min-h-[520px] bg-mist"
-        aria-label="Hero carousel unavailable"
-      >
-        <div className="max-w-wide mx-auto px-6 lg:px-8 py-16">
-          <ContentUnavailable label="HOME CONTENT UNAVAILABLE" onRetry={() => refetch()} />
-        </div>
+      <section className="relative flex min-h-[560px] items-center justify-center bg-ink on-dark" aria-label="Hero unavailable">
+        <ContentUnavailable label="HOME CONTENT UNAVAILABLE" onRetry={() => refetch()} />
       </section>
     );
   }
 
   if (isPending) {
     return (
-      <section className="relative min-h-[560px] lg:min-h-[720px]" aria-busy="true" aria-label="Loading hero">
-        <div className="max-w-wide mx-auto px-6 lg:px-8 py-16">
-          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-start">
-            <div className="space-y-5">
-              <Skeleton className="h-4 w-40" />
-              <Skeleton className="h-14 w-full" />
-              <Skeleton className="h-14 w-3/4" />
-              <Skeleton className="h-5 w-full" />
-              <Skeleton className="h-12 w-40" />
-            </div>
-            <Skeleton className="aspect-[3/4] w-full" />
-          </div>
+      <section className="relative min-h-[560px] bg-ink md:min-h-[640px] lg:min-h-[720px]" aria-busy="true" aria-label="Loading hero">
+        <Skeleton className="absolute inset-0 h-full w-full bg-ink/80" />
+      </section>
+    );
+  }
+
+  if (!count) {
+    return (
+      <section className="relative flex min-h-[560px] items-center justify-center bg-ink on-dark md:min-h-[640px] lg:min-h-[720px]">
+        <div className="mx-auto max-w-xl px-5 text-center text-paper">
+          <h1 className="text-4xl font-semibold tracking-[-0.02em] md:text-5xl">Discover the new season</h1>
+          <p className="mx-auto mt-4 max-w-[640px] text-[15px] text-white/85">
+            Bold graphics, quality blanks and future-ready essentials — printed and ready to wear.
+          </p>
+          <Link to="/shop" className="mt-8 inline-block"><Button variant="light" size="lg">Shop Now</Button></Link>
         </div>
       </section>
     );
   }
 
-  const slide = slides[Math.min(currentSlide, slideCount - 1)] ?? DEFAULT_HERO_SLIDES[0];
-  const lines = titleLines(slide.title);
-  const current = String(Math.min(currentSlide, slideCount - 1) + 1).padStart(2, '0');
-  const total = String(slideCount).padStart(2, '0');
+  const slide = slides[Math.min(current, count - 1)];
+  const darkText = slide.textTheme === 'dark';
 
   return (
     <section
-      ref={regionRef}
-      className="relative min-h-[560px] lg:min-h-[720px] overflow-hidden outline-none"
+      className="relative min-h-[560px] overflow-hidden bg-ink md:min-h-[640px] lg:min-h-[720px]"
       aria-label="Hero carousel"
       aria-roledescription="carousel"
       tabIndex={-1}
-      onKeyDown={onKeyDown}
+      onKeyDown={(event) => {
+        if (!isCarousel) return;
+        if (event.key === 'ArrowLeft') { event.preventDefault(); goTo(current - 1); }
+        if (event.key === 'ArrowRight') { event.preventDefault(); goTo(current + 1); }
+      }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
+      onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }}
+      onTouchEnd={(event) => {
+        if (touchStart.current == null || !isCarousel) return;
+        const delta = (event.changedTouches[0]?.clientX ?? 0) - touchStart.current;
+        if (Math.abs(delta) > 40) goTo(current + (delta < 0 ? 1 : -1));
+        touchStart.current = null;
+      }}
     >
-      <div className="max-w-wide mx-auto px-6 lg:px-8 h-full">
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 h-full items-start">
-          {/* Left Column - Content */}
-          <div className="flex flex-col justify-center lg:pt-12 z-10">
-            <FallbackNotice show={usingFallback} section="heroSlides" reason="is empty" />
-            {slide.eyebrow && (
-              <span className="font-sans font-semibold uppercase text-xs tracking-label text-ink mb-4">
-                {slide.eyebrow}
-              </span>
+      {slides.map((item, index) => (
+        <div
+          key={item.id ?? index}
+          className={`absolute inset-0 transition-opacity duration-500 ${index === current ? 'opacity-100' : 'opacity-0'}`}
+          aria-hidden={index !== current}
+        >
+          <picture className="absolute inset-0 block h-full w-full">
+            {item.mobileImage?.url && (
+              <source media="(max-width: 767px)" srcSet={item.mobileImage.url} />
             )}
-            <h1 className="font-display font-black uppercase leading-[0.9] tracking-tight text-ink mb-6 lg:mb-8">
-              {lines.map((line, i) => (
-                <div key={i} className="text-5xl lg:text-6xl xl:text-7xl">
-                  {line}
-                </div>
-              ))}
-            </h1>
-            {slide.subtitle && (
-              <p className="font-sans text-base lg:text-lg text-graphite leading-relaxed mb-8 lg:mb-10 max-w-md">
-                {slide.subtitle}
-              </p>
-            )}
-            <div className="flex flex-col sm:flex-row gap-4">
-              <SlideCta label={slide.ctaLabel} url={slide.ctaUrl} />
-              <Link to="/lookbook" className="w-full sm:w-auto">
-                <Button variant="link" size="lg" className="w-full sm:w-auto justify-start">
-                  VIEW LOOKBOOK
-                </Button>
-              </Link>
-            </div>
-          </div>
+            <img
+              src={item.image?.url}
+              alt={item.image?.alt || item.title}
+              width={item.image?.width ?? undefined}
+              height={item.image?.height ?? undefined}
+              sizes="100vw"
+              fetchPriority={index === 0 ? 'high' : 'auto'}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              className="h-full w-full object-cover"
+            />
+          </picture>
+          <div
+            className="absolute inset-0 bg-black"
+            style={{ opacity: (item.overlayPct ?? 40) / 100 }}
+          />
+        </div>
+      ))}
 
-          {/* Right Column - CMS image */}
-          <div className="relative lg:pt-8">
-            <div className="relative aspect-[3/4] bg-mist overflow-hidden">
-              <CmsImage
-                image={slide.image}
-                alt={slide.title}
-                ratio="aspect-[3/4]"
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                priority={currentSlide === 0}
-                className="transition-opacity duration-300"
-              />
-
-              {/* Vertical text label - Desktop only */}
-              <div className="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2 -translate-x-[40px] transform">
-                <div className="writing-mode-vertical-rl text-right">
-                  <span className="font-sans font-bold uppercase text-[12px] tracking-label text-ink">
-                    COLLECTION
-                  </span>
-                  <div className="w-[1px] h-36 bg-ink mx-auto mt-4" />
-                </div>
-              </div>
-            </div>
-
-            {/* Carousel Controls - hidden for a single slide (§5.2) */}
-            {isCarousel && (
-              <div className="absolute bottom-6 right-0 flex items-center gap-4">
-                <div className="flex items-center gap-3 font-sans font-medium uppercase text-xs tracking-label text-ink">
-                  <span className="w-8 text-center">{current}</span>
-                  <div className="w-16 h-[1px] bg-ink" />
-                  <span className="w-8 text-center">{total}</span>
-                </div>
-                <div className="w-[80px] h-[56px] bg-ink flex items-center justify-center gap-4">
-                  <button
-                    onClick={() => goToSlide(currentSlide - 1)}
-                    className="w-10 h-10 flex items-center justify-center text-paper hover:bg-ink/80 transition-colors"
-                    aria-label="Previous slide"
-                  >
-                    <Icon name="arrowLeft" size={18} />
-                  </button>
-                  <button
-                    onClick={() => goToSlide(currentSlide + 1)}
-                    className="w-10 h-10 flex items-center justify-center text-paper hover:bg-ink/80 transition-colors"
-                    aria-label="Next slide"
-                  >
-                    <Icon name="arrowRight" size={18} />
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+      <div className={`relative z-10 flex min-h-[560px] flex-col items-center justify-center px-5 pb-24 pt-32 text-center md:min-h-[640px] md:pb-28 md:pt-36 lg:min-h-[720px] ${darkText ? 'text-ink' : 'text-paper on-dark'}`}>
+        <FallbackNotice show={Boolean(home?.isFallback)} section="hero" reason="is empty" className="!mb-6" />
+        {slide.eyebrow && (
+          <p className="mb-4 text-[13px] font-semibold tracking-[0.08em]">{slide.eyebrow}</p>
+        )}
+        <h1 className="max-w-[900px] text-4xl font-semibold leading-[1.05] tracking-[-0.02em] md:text-5xl lg:text-6xl">
+          {slide.title}
+        </h1>
+        {slide.subtitle && (
+          <p className={`mx-auto mt-5 max-w-[640px] text-[15px] leading-relaxed md:text-base ${darkText ? 'text-ink/75' : 'text-white/85'}`}>
+            {slide.subtitle}
+          </p>
+        )}
+        <div className="mt-8">
+          <SlideCta slide={slide} darkText={darkText} />
         </div>
       </div>
+
+      {isCarousel && (
+        <div className="absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2" role="tablist" aria-label="Choose hero slide">
+          {slides.map((item, index) => (
+            <button
+              key={item.id ?? index}
+              type="button"
+              role="tab"
+              aria-selected={index === current}
+              aria-label={`Go to slide ${index + 1}`}
+              onClick={() => goTo(index)}
+              className={`h-2 w-2 rounded-pill transition-colors ${index === current ? 'bg-paper' : 'bg-paper/45'}`}
+            />
+          ))}
+        </div>
+      )}
+      {isCarousel && (
+        <span className="sr-only" aria-live="polite">
+          Slide {current + 1} of {count}
+        </span>
+      )}
     </section>
   );
 }

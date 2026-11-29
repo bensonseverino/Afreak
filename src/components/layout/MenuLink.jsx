@@ -25,13 +25,13 @@ export default function MenuLink({ number, stagger, label, to, active = false, o
           {String(number).padStart(2, '0')}
         </span>
         <span
-          className={`menu-label flex-1 font-display text-[clamp(2.25rem,11vw,3.5rem)] font-black uppercase leading-[0.95] tracking-tight transition-transform duration-150 md:text-6xl ${
-            active ? 'text-volt' : 'text-paper'
+          className={`menu-label flex-1 font-sans text-4xl font-semibold leading-[1.05] tracking-[-0.02em] md:text-5xl transition-transform duration-150 md:text-6xl ${
+            active ? 'text-paper' : 'text-paper'
           }`}
         >
           {label}
         </span>
-        {active && <span aria-hidden="true" className="h-2 w-2 shrink-0 bg-volt" />}
+        {active && <span aria-hidden="true" className="h-2 w-2 shrink-0 bg-paper" />}
       </Link>
     </li>
   );

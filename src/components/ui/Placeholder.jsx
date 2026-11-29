@@ -5,6 +5,7 @@ export default function Placeholder({
   src,
   alt,
   loading = 'lazy',
+  fit = 'cover',
 }) {
   if (src) {
     return (
@@ -14,7 +15,7 @@ export default function Placeholder({
           alt={alt || label}
           loading={loading}
           decoding="async"
-          className="w-full h-full object-cover"
+          className={`w-full h-full ${fit === 'contain' ? 'object-contain' : 'object-cover'}`}
         />
       </div>
     );

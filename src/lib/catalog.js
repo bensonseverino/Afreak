@@ -8,7 +8,7 @@
  * Money is converted here: the API speaks integer cents, the storefront
  * speaks euros (see `utils/format`).
  *
- * CMS content (hero, lookbook, promo bar, showcase, settings) is fetched
+ * CMS content (hero, settings and shell) is fetched
  * through the hooks at the bottom of this file and typed in `lib/types.js`.
  */
 import { useEffect } from 'react';
@@ -19,10 +19,10 @@ import {
   DEFAULT_STORE,
   DEFAULT_SHOWCASE,
   DEFAULT_SHIPPING_BANNER,
-  DEFAULT_PROMO_BAR,
   DEFAULT_FOOTER,
   DEFAULT_MENU_FEATURE,
 } from '../data/defaults';
+import { normalizeHome, normalizeShell } from './homeData';
 
 export const API_BASE = import.meta.env?.VITE_API_BASE ?? '';
 
@@ -67,20 +67,45 @@ export function cardToProduct(card) {
     : card.priceFromCents
       ? euros(card.priceFromCents)
       : null;
+
+  const oldPrice = euros(card.oldPriceCents ?? card.old_price_cents);
+  const discountPct = oldPrice && priceMin ? Math.round((1 - priceMin / oldPrice) * 100) : 0;
+  // Server decides badge priority; the client only renders what it is given.
+  const badge = card.soldOut
+    ? { label: 'Sold out', tone: 'sold' }
+    : card.badge?.label
+      ? { label: card.badge.label, tone: card.badge.tone ?? 'default' }
+      : card.badgeText
+        ? { label: card.badgeText, tone: 'default' }
+        : (card.hasDiscount || discountPct > 0) && discountPct > 0
+          ? { label: `-${discountPct}%`, tone: 'sale' }
+          : card.isNew || card.is_new
+            ? { label: 'New', tone: 'new' }
+            : null;
+
+  const colors = (Array.isArray(card.colors) ? card.colors : []).map((color) => ({
+    ...color,
+    image: mapImage(color.image),
+  }));
+
   return {
     id: card.id,
     slug: card.slug,
     name: card.name,
     price: priceMin ?? 0,
-    oldPrice: euros(card.oldPriceCents ?? card.old_price_cents),
+    oldPrice,
+    badge,
+    badgeText: card.badgeText ?? null,
+    isOnSale: Boolean(card.hasDiscount ?? (oldPrice && oldPrice > 0)),
     category: card.category?.slug ?? '',
     categoryName: card.category?.name ?? '',
     isNew: Boolean(card.isNew),
     featured: Boolean(card.featured),
     rating: card.rating ?? 0,
     reviewCount: card.reviewCount ?? 0,
-    colors: card.colors ?? [],
+    colors,
     images: image ? [image] : [],
+    image2: mapImage(card.image2),
     accessories: [],
     customizable: false,
     colorImages,
@@ -257,6 +282,7 @@ const SORT_MAP = {
   newest: 'newest',
   'price-asc': 'price_asc',
   'price-desc': 'price_desc',
+  discount: 'discount',
 };
 
 export function buildProductQuery(params = {}) {
@@ -267,6 +293,7 @@ export function buildProductQuery(params = {}) {
   if (params.page && params.page > 1) sp.set('page', String(params.page));
   if (params.limit) sp.set('limit', String(params.limit));
   if (params.newOnly) sp.set('new', '1');
+  if (params.onSale) sp.set('onSale', '1');
   if (params.featured) sp.set('featured', '1');
   if (params.customizable) sp.set('customizable', '1');
   if (params.colors?.length) sp.set('colors', params.colors.join(','));
@@ -352,7 +379,7 @@ export function useProduct(slug) {
 }
 
 /* ------------------------------------------------------------------ *
- * CMS content (home, lookbook, settings)
+ * CMS content (home, settings)
  * ------------------------------------------------------------------ */
 
 export function mapImage(image) {
@@ -426,27 +453,18 @@ function useContentVersionSync(version) {
   }, [queryClient, version]);
 }
 
-/** GET /home — single source for every CMS-driven homepage section (§5.1). */
+/**
+ * GET /home (v2) — one request for the homepage and the shell.
+ *
+ * The normaliser accepts both the v2 shape and the previous v1 response, so
+ * deploying the storefront before the API cannot break the page.
+ */
 export function useHome() {
   const result = useQuery({
     queryKey: ['catalog', 'home'],
     queryFn: async () => {
       const res = await api('/home');
-      const d = res.data ?? {};
-      const emptyStore =
-        !d.showcase && !d.featured?.length && !d.newArrivals?.length;
-      return {
-        version: typeof d.version === 'number' ? d.version : null,
-        promoBar: d.promoBar ?? DEFAULT_PROMO_BAR,
-        shippingBanner: d.shippingBanner ?? DEFAULT_SHIPPING_BANNER,
-        footer: d.footer ?? DEFAULT_FOOTER,
-        menuFeature: mapMenuFeature(d.menuFeature),
-        showcase: mapShowcase(d.showcase) ?? (emptyStore ? DEFAULT_SHOWCASE : null),
-        featured: cardsToProducts(d.featured),
-        newArrivals: cardsToProducts(d.newArrivals),
-        heroSlides: (d.heroSlides ?? []).map(mapHeroSlide),
-        lookbook: (d.lookbook ?? []).map(mapLookbookItem),
-      };
+      return normalizeHome(res.data, { mapImage, mapCards: cardsToProducts });
     },
     ...CATALOG_QUERY,
   });
@@ -458,6 +476,43 @@ export function useHome() {
     isPending: result.isPending,
     isError: result.isError,
     error: result.error,
+    refetch: result.refetch,
+  };
+}
+
+/**
+ * GET /shell — a lightweight payload for Navbar/Footer on every route.
+ * Older backends have no `/shell`, so we fall back to `/settings/public`.
+ */
+export function useShell() {
+  const result = useQuery({
+    queryKey: ['catalog', 'shell'],
+    queryFn: async () => {
+      try {
+        const res = await api('/shell');
+        return normalizeShell(res.data, { mapImage });
+      } catch (error) {
+        if (error?.status !== 404 && error?.status !== 500) throw error;
+        const fallback = await api('/settings/public').catch(() => ({ data: {} }));
+        return normalizeShell(
+          {
+            brand: { name: fallback.data?.store?.name },
+            footer: fallback.data?.footer,
+            currency: fallback.data?.currency,
+          },
+          { mapImage },
+        );
+      }
+    },
+    ...CATALOG_QUERY,
+  });
+
+  useContentVersionSync(result.data?.version);
+
+  return {
+    shell: result.data ?? null,
+    isPending: result.isPending,
+    isError: result.isError,
     refetch: result.refetch,
   };
 }

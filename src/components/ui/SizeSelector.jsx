@@ -7,7 +7,7 @@ export default function SizeSelector({ sizes = [], selectedSize, onSelect, disab
             key={size}
             onClick={() => !disabledSizes.includes(size) && onSelect?.(size)}
             disabled={disabledSizes.includes(size)}
-            className={`relative flex-1 min-w-0 py-3 px-2 text-center font-sans font-medium text-[13px] border border-line transition-all duration-200 ${
+            className={`relative flex-1 min-w-0 py-3 px-2 text-center font-sans font-medium text-[13px] border border-line rounded-xl transition-all duration-200 ${
               selectedSize === size
                 ? 'bg-ink text-paper z-10'
                 : 'bg-paper text-ink hover:bg-mist'
@@ -31,7 +31,7 @@ export default function SizeSelector({ sizes = [], selectedSize, onSelect, disab
         ))}
       </div>
       {required && !selectedSize && (
-        <p className="mt-2 text-[12px] text-volt font-medium">Select a size</p>
+        <p className="mt-2 text-[12px] text-danger font-medium">Select a size</p>
       )}
     </div>
   );

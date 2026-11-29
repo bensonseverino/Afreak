@@ -8,20 +8,42 @@
   --color-line: #E5E5E3;
   --color-stone: #D9D9D6;
   --color-graphite: #6B6B6B;
+  /* Retained for the admin CMS; the storefront no longer uses volt. */
   --color-volt: #E4FF1A;
+  /** Active wishlist heart (Design System v2). */
+  --color-heart: #E5322D;
 
   /* Functional states only — never decorative */
   --color-ok: #1A9E4B;
   --color-warn: #C2410C;
   --color-danger: #D92D20;
 
-  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  /* One family storefront-wide: fewer fonts, faster LCP (DS v2 §3.3). */
+  --font-display: "Inter", "Helvetica Neue", Arial, sans-serif;
   --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
 
-  --tracking-label: 0.04em;
+  --radius-card: 16px;
+  --radius-tile: 24px;
+  --radius-pill: 9999px;
+
+  --tracking-label: 0.02em;
 
   --max-width-shell: 1120px;
   --max-width-wide: 1360px;
+  --max-width-content: 1280px;
+}
+
+/* Below-the-fold sections skip painting until they are near the viewport. */
+.content-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
+/* Touch devices have no hover: collection CTAs stay visible (§4.6). */
+@media (hover: none) {
+  .tile-cta {
+    opacity: 1 !important;
+  }
 }
 
 * {
@@ -49,8 +71,10 @@ a {
   @apply outline outline-2 outline-offset-2 outline-ink;
 }
 
-*:focus-visible:where(.bg-ink) {
-  @apply outline-volt;
+/* White focus ring on dark bands/overlays (DS v2 §3.4). */
+*:focus-visible:where(.bg-ink),
+*:focus-visible:where(.on-dark) {
+  @apply outline-paper;
 }
 
 /* Scrollbar styling */
@@ -200,9 +224,9 @@ img {
   pointer-events: none;
 }
 
-/* Volt focus ring reads on the black panel (§7) */
+/* White focus ring reads on the black panel (§7) */
 .menu-panel :focus-visible {
-  outline-color: var(--color-volt);
+  outline-color: var(--color-paper);
   outline-offset: 4px;
 }
 
@@ -272,13 +296,13 @@ img {
 @media (hover: hover) {
   .menu-primary a:hover .menu-label,
   .menu-primary a:focus-visible .menu-label {
-    color: var(--color-volt);
+    color: var(--color-paper);
     transform: translateX(6px);
   }
 
   .menu-primary a:hover .menu-index,
   .menu-primary a:focus-visible .menu-index {
-    color: var(--color-volt);
+    color: var(--color-paper);
   }
 }
 

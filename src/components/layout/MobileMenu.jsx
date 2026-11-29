@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import Icon from '../ui/Icon';
 import MenuAccordion from './MenuAccordion';
-import MenuFeatureTile from './MenuFeatureTile';
 import MenuFooter from './MenuFooter';
 import CurrencySegmented from './CurrencySegmented';
 import MenuLink from './MenuLink';
@@ -212,7 +211,7 @@ export default function MobileMenu() {
             type="button"
             onClick={closeMenu}
             aria-label="Close menu"
-            className="-ml-3 flex h-11 w-11 items-center justify-center text-paper transition-colors hover:text-volt"
+            className="-ml-3 flex h-11 w-11 items-center justify-center text-paper transition-colors hover:text-paper"
           >
             <Icon name="close" size={22} />
           </button>
@@ -231,11 +230,11 @@ export default function MobileMenu() {
             type="button"
             onClick={handleBag}
             aria-label={`Open shopping bag${count > 0 ? `, ${count} items` : ''}`}
-            className="relative -mr-2 flex h-11 w-11 items-center justify-center text-paper transition-colors hover:text-volt"
+            className="relative -mr-2 flex h-11 w-11 items-center justify-center text-paper transition-colors hover:text-paper"
           >
             <Icon name="bag" size={22} />
             {count > 0 && (
-              <span className="absolute right-0 top-1.5 flex h-4 min-w-4 items-center justify-center bg-volt px-1 text-[10px] font-bold leading-none text-ink">
+              <span className="absolute right-0 top-1.5 flex h-4 min-w-4 items-center justify-center bg-paper px-1 text-[10px] font-bold leading-none text-ink">
                 {count > 99 ? '99+' : count}
               </span>
             )}
@@ -267,7 +266,7 @@ export default function MobileMenu() {
                           to={link.to}
                           replace
                           onClick={closeMenu}
-                          className="flex min-h-12 items-center justify-between gap-4 pl-[52px] pr-6 font-sans text-[15px] font-semibold uppercase tracking-label text-white/80 transition-colors hover:text-volt md:pr-8"
+                          className="flex min-h-12 items-center justify-between gap-4 pl-[52px] pr-6 font-sans text-[15px] font-semibold text-white/80 transition-colors hover:text-paper md:pr-8"
                         >
                           <span>{link.label}</span>
                           {link.count != null && (
@@ -303,7 +302,7 @@ export default function MobileMenu() {
                   to={signedIn ? '/account' : '/account/login'}
                   replace
                   onClick={closeMenu}
-                  className="flex min-h-11 items-center font-sans text-[13px] font-semibold uppercase tracking-label text-white/80 transition-colors hover:text-volt"
+                  className="flex min-h-11 items-center font-sans text-[13px] font-semibold text-white/80 transition-colors hover:text-paper"
                 >
                   {loading
                     ? 'Account'
@@ -320,7 +319,7 @@ export default function MobileMenu() {
                     to="/account/sign-up"
                     replace
                     onClick={closeMenu}
-                    className="flex min-h-11 items-center font-sans text-[13px] font-semibold uppercase tracking-label text-white/80 transition-colors hover:text-volt"
+                    className="flex min-h-11 items-center font-sans text-[13px] font-semibold text-white/80 transition-colors hover:text-paper"
                   >
                     Create account
                   </Link>
@@ -332,7 +331,7 @@ export default function MobileMenu() {
                     to={item.to}
                     replace
                     onClick={closeMenu}
-                    className="flex min-h-11 items-center font-sans text-[13px] font-semibold uppercase tracking-label text-white/80 transition-colors hover:text-volt"
+                    className="flex min-h-11 items-center font-sans text-[13px] font-semibold text-white/80 transition-colors hover:text-paper"
                   >
                     {item.label}
                   </Link>
@@ -343,7 +342,7 @@ export default function MobileMenu() {
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="flex min-h-11 items-center font-sans text-[13px] font-semibold uppercase tracking-label text-white/60 transition-colors hover:text-volt"
+                    className="flex min-h-11 items-center font-sans text-[13px] font-semibold text-white/60 transition-colors hover:text-paper"
                   >
                     Sign out
                   </button>
@@ -351,8 +350,6 @@ export default function MobileMenu() {
               )}
             </ul>
           </div>
-
-          <MenuFeatureTile stagger={STAGGER.feature} onNavigate={closeMenu} />
 
           <div
             className="menu-item border-t border-white/10 px-6 py-5 md:px-8"

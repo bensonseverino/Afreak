@@ -3,124 +3,198 @@ import { Link, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import Icon from '../ui/Icon';
 import HamburgerButton from './HamburgerButton';
-import UserMenu from './UserMenu';
-import CurrencySwitcher from './CurrencySwitcher';
+import CategoriesDropdown from './CategoriesDropdown';
+import SearchOverlay from './SearchOverlay';
 import { useCart } from '../../context/CartContext';
 import { useUI } from '../../context/UIContext';
-import { isNavActive, primaryNav } from '../../config/nav';
+import { useIsSignedIn } from '../../hooks/useCustomer';
 import { prefetchMenuData } from '../../hooks/useMenuData';
-import { useSettings } from '../../lib/catalog';
+import { useShell } from '../../lib/catalog';
+import { isRemovedPath } from '../../lib/homeData';
 
 /**
- * Storefront header (spec §2).
- *   <1024px  hamburger · AFREAK · bag (tablet adds search + account)
- *   ≥1024px  AFREAK · centred nav · search · account · bag
+ * Global header (§4.2). Transparent over the hero on `/`, solid everywhere
+ * else and whenever the page is scrolled >40px or an overlay is open.
  */
 export default function Navbar() {
   const location = useLocation();
   const { count, openDrawer } = useCart();
   const { menuOpen, openMenu, menuTriggerRef } = useUI();
   const queryClient = useQueryClient();
+  const { shell } = useShell();
+  const signedIn = useIsSignedIn();
+
   const [isScrolled, setIsScrolled] = useState(false);
-  const { settings } = useSettings();
-  const storeName = settings?.store?.name || 'AFREAK';
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [announcementDismissed, setAnnouncementDismissed] = useState(() => {
+    try {
+      const until = Number(window.localStorage.getItem('afreak.announcement.dismissedUntil'));
+      return Number.isFinite(until) && until > Date.now();
+    } catch {
+      return false;
+    }
+  });
+
+  const brand = shell?.brand ?? {};
+  const storeName = brand.name || 'AFREAK';
+  const nav = (Array.isArray(shell?.nav) ? shell.nav : []).filter(
+    (item) => item.active !== false && !isRemovedPath(item.url ?? ''),
+  );
+  const categories = shell?.categories ?? [];
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 10);
+    const handleScroll = () => setIsScrolled(window.scrollY > 40);
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Warm the menu queries on first idle so the first open is always instant (§8).
-  // Desktop never renders the menu, so don't spend requests there.
   useEffect(() => {
-    if (!window.matchMedia('(max-width: 1023.98px)').matches) return;
+    const onDismiss = () => setAnnouncementDismissed(true);
+    window.addEventListener('afreak:announcement-dismissed', onDismiss);
+    return () => window.removeEventListener('afreak:announcement-dismissed', onDismiss);
+  }, []);
+
+  // `/` opens search anywhere except inside a text field.
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable) return;
+      event.preventDefault();
+      setSearchOpen(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Warm the hamburger menu's categories on first idle (below lg only).
+  useEffect(() => {
+    if (!window.matchMedia('(max-width: 1023.98px)').matches) return undefined;
     if (typeof window.requestIdleCallback === 'function') {
       const id = window.requestIdleCallback(() => prefetchMenuData(queryClient));
-      return () => window.cancelIdleCallback(id);
+      return () => window.cancelIdleCallback?.(id);
     }
     const timer = window.setTimeout(() => prefetchMenuData(queryClient), 1200);
     return () => window.clearTimeout(timer);
   }, [queryClient]);
 
   const isHomePage = location.pathname === '/';
-  const showBorder = !isHomePage || isScrolled;
+  const overlay = isHomePage && !isScrolled && !categoriesOpen && !searchOpen;
+  const solid = !overlay;
+  const logo = overlay ? (brand.logoLight ?? null) : (brand.logo ?? null);
+  const announcementVisible =
+    shell?.announcement?.active !== false &&
+    Boolean(shell?.announcement?.text) &&
+    !announcementDismissed;
+  const headerTop = isScrolled || !announcementVisible ? 0 : 36;
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-[var(--z-header)] bg-paper/95 backdrop-blur transition-colors duration-200 ${
-        showBorder ? 'border-b border-line' : ''
-      }`}
-      style={{ paddingTop: 'env(safe-area-inset-top)' }}
-    >
-      <div className="relative max-w-wide mx-auto h-16 px-4 sm:px-6 md:h-[72px] lg:h-20 lg:px-8 flex items-center justify-between gap-2">
-        {/* Left: hamburger (< lg) or wordmark (≥ lg) */}
-        <div className="flex items-center min-w-0 lg:flex-1">
-          <HamburgerButton ref={menuTriggerRef} open={menuOpen} onClick={openMenu} />
+    <>
+      <header
+        className={`fixed inset-x-0 z-[var(--z-header)] transition-[top,background-color,color] duration-200 ${
+          solid
+            ? 'border-b border-line bg-paper text-ink'
+            : 'bg-gradient-to-b from-black/40 to-transparent text-paper on-dark'
+        }`}
+        style={{ top: headerTop, paddingTop: 'env(safe-area-inset-top)' }}
+      >
+        <div className="relative mx-auto flex h-16 max-w-content items-center justify-between gap-3 px-5 md:h-[72px] md:px-8">
+          {/* Left: hamburger (<lg) or wordmark + nav (>=lg) */}
+          <div className="flex min-w-0 items-center gap-8 lg:flex-1">
+            <HamburgerButton ref={menuTriggerRef} open={menuOpen} onClick={openMenu} />
+            <Link
+              to="/"
+              className="hidden items-center lg:inline-flex"
+              aria-label={`${storeName} Home`}
+            >
+              {logo?.url ? (
+                <img src={logo.url} alt={storeName} className="h-7 w-auto object-contain" />
+              ) : (
+                <span className={`text-[24px] font-bold tracking-[-0.02em] ${solid ? 'text-ink' : 'text-paper'}`}>
+                  {storeName}
+                </span>
+              )}
+            </Link>
+
+            <nav className="hidden items-center gap-8 lg:flex" aria-label="Main navigation">
+              {nav.map((item) =>
+                item.type === 'categories' ? (
+                  <CategoriesDropdown
+                    key={item.id}
+                    open={categoriesOpen}
+                    setOpen={setCategoriesOpen}
+                    categories={categories}
+                  />
+                ) : (
+                  <Link
+                    key={item.id}
+                    to={item.url || '/shop'}
+                    className="text-[14px] font-medium transition-opacity hover:opacity-70"
+                  >
+                    {item.label}
+                  </Link>
+                ),
+              )}
+            </nav>
+          </div>
+
+          {/* Centre: wordmark on mobile/tablet */}
           <Link
             to="/"
-            className="hidden lg:inline font-display font-extrabold uppercase text-2xl tracking-tight text-ink"
+            className={`absolute left-1/2 -translate-x-1/2 lg:hidden ${
+              logo?.url ? '' : 'text-[20px] font-bold tracking-[-0.02em]'
+            } ${solid ? 'text-ink' : 'text-paper'}`}
             aria-label={`${storeName} Home`}
           >
-            {storeName}
-          </Link>
-        </div>
-
-        {/* Centre: wordmark on mobile/tablet */}
-        <Link
-          to="/"
-          className="lg:hidden absolute left-1/2 -translate-x-1/2 font-display font-extrabold uppercase tracking-tight text-ink text-xl md:text-2xl"
-          aria-label={`${storeName} Home`}
-        >
-          {storeName}
-        </Link>
-
-        {/* Centre: desktop navigation (same config as the menu) */}
-        <nav className="hidden lg:flex items-center gap-10" aria-label="Main navigation">
-          {primaryNav.map((link) => {
-            const active = isNavActive(link.to, location);
-            return (
-              <Link
-                key={link.label}
-                to={link.to}
-                className={`font-sans font-medium uppercase text-xs tracking-label transition-colors relative ${
-                  active ? 'text-ink' : 'text-graphite hover:text-ink'
-                }`}
-                aria-current={active ? 'page' : undefined}
-              >
-                {link.label}
-                {active && <span className="absolute bottom-[-6px] left-0 right-0 h-[1px] bg-ink" />}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Right: currency + search + account (tablet up), bag */}
-        <div className="flex items-center gap-2 md:gap-4 lg:flex-1 lg:justify-end">
-          <CurrencySwitcher />
-          <Link
-            to="/search"
-            className="hidden md:flex w-11 h-11 items-center justify-center text-ink hover:text-graphite transition-colors"
-            aria-label="Search"
-          >
-            <Icon name="search" size={24} />
-          </Link>
-          <UserMenu />
-          <button
-            type="button"
-            onClick={openDrawer}
-            className="relative w-11 h-11 -mr-2 flex items-center justify-center text-ink transition-colors hover:text-graphite"
-            aria-label={`Open shopping bag${count > 0 ? `, ${count} items` : ''}`}
-          >
-            <Icon name="bag" size={24} />
-            {count > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-5 bg-ink text-paper text-[10px] font-bold flex items-center justify-center px-1">
-                {count > 99 ? '99+' : count}
-              </span>
+            {logo?.url ? (
+              <img src={logo.url} alt={storeName} className="h-7 w-auto object-contain" />
+            ) : (
+              storeName
             )}
-          </button>
+          </Link>
+
+          {/* Right: search, cart, account */}
+          <div className="flex items-center gap-1 md:gap-3 lg:flex-1 lg:justify-end">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="hidden h-11 items-center gap-2 px-2 text-[14px] font-medium transition-opacity hover:opacity-70 sm:flex"
+              aria-label="Open search"
+            >
+              <Icon name="search" size={20} />
+              <span className="hidden xl:inline">Search</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="flex h-11 w-11 items-center justify-center sm:hidden"
+              aria-label="Open search"
+            >
+              <Icon name="search" size={21} />
+            </button>
+            <button
+              type="button"
+              onClick={openDrawer}
+              className="flex h-11 items-center gap-2 px-2 text-[14px] font-medium transition-opacity hover:opacity-70"
+              aria-label={`Open shopping bag, ${count} items`}
+            >
+              <Icon name="bag" size={20} />
+              <span className="tabular-nums">Cart ({count})</span>
+            </button>
+            <Link
+              to={signedIn ? '/account' : '/account/login'}
+              className="hidden h-11 items-center gap-2 px-2 text-[14px] font-medium transition-opacity hover:opacity-70 md:flex"
+            >
+              <Icon name="user" size={20} />
+              <span>{signedIn ? 'Account' : 'Login'}</span>
+            </Link>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {searchOpen && <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />}
+    </>
   );
 }

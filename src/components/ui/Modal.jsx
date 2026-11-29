@@ -19,7 +19,7 @@ export default function Modal({ open, onClose, title, children, footer, size = '
       <div className="absolute inset-0 bg-ink/50" onClick={onClose} />
       <div
         ref={panelRef}
-        className={`relative bg-paper w-full ${WIDTHS[size]} max-h-[90dvh] flex flex-col`}
+        className={`relative bg-paper w-full ${WIDTHS[size]} max-h-[90dvh] flex flex-col rounded-t-tile sm:rounded-tile overflow-hidden`}
       >
         <div className="flex items-center justify-between px-5 h-16 border-b border-line shrink-0">
           <h2 className="font-display font-extrabold uppercase text-[15px] tracking-tight">{title}</h2>

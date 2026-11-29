@@ -16,9 +16,8 @@ const ProductDetail = lazy(() => import('./pages/ProductDetail'));
 const Cart = lazy(() => import('./pages/Cart'));
 const Checkout = lazy(() => import('./pages/Checkout'));
 const OrderSuccess = lazy(() => import('./pages/OrderSuccess'));
-const Lookbook = lazy(() => import('./pages/Lookbook'));
-const About = lazy(() => import('./pages/About'));
-const Journal = lazy(() => import('./pages/Journal'));
+const Faq = lazy(() => import('./pages/Faq'));
+const ShippingReturns = lazy(() => import('./pages/ShippingReturns'));
 const Contact = lazy(() => import('./pages/Contact'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const Terms = lazy(() => import('./pages/Terms'));
@@ -131,15 +130,28 @@ function App() {
                       <Route path="/" element={<Home />} />
                       <Route path="/shop" element={<Shop />} />
                       <Route path="/shop/:category" element={<Shop />} />
+                      {/* Preset views reuse the Shop page — one grid, no duplicate logic. */}
+                      <Route path="/new" element={<Shop preset="new" />} />
+                      <Route path="/promotions" element={<Shop preset="promotions" />} />
                       <Route path="/product/:slug" element={<ProductDetail />} />
-                      <Route path="/lookbook" element={<Lookbook />} />
-                      <Route path="/about" element={<About />} />
-                      <Route path="/journal" element={<Journal />} />
+                      <Route path="/faq" element={<Faq />} />
+                      <Route path="/shipping-returns" element={<ShippingReturns />} />
                       <Route path="/contact" element={<Contact />} />
                       <Route path="/privacy" element={<PrivacyPolicy />} />
                       <Route path="/terms" element={<Terms />} />
                       <Route path="/cart" element={<Cart />} />
                       <Route path="/checkout/success" element={<OrderSuccess />} />
+
+                      {/* Removed pages redirect home so old links never 404. */}
+                      <Route path="/blog/*" element={<Navigate to="/" replace />} />
+                      <Route path="/find-store" element={<Navigate to="/" replace />} />
+                      <Route path="/stores" element={<Navigate to="/" replace />} />
+                      <Route path="/lookbook" element={<Navigate to="/" replace />} />
+                      <Route path="/about" element={<Navigate to="/" replace />} />
+                      <Route path="/journal/*" element={<Navigate to="/" replace />} />
+                      <Route path="/sustainability" element={<Navigate to="/" replace />} />
+                      <Route path="/custom-print" element={<Navigate to="/" replace />} />
+                      <Route path="/size-guide" element={<Navigate to="/" replace />} />
 
                       <Route
                         path="/account"

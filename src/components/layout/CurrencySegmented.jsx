@@ -31,7 +31,7 @@ export default function CurrencySegmented({ className = '' }) {
               onClick={() => setCurrency(option.code)}
               aria-pressed={selected}
               className={`flex min-h-11 items-center justify-center gap-1 px-1 font-sans text-[11px] font-semibold uppercase tracking-label transition-colors ${
-                selected ? 'bg-volt text-ink' : 'bg-ink text-white/70 hover:text-volt'
+                selected ? 'bg-paper text-ink' : 'bg-ink text-white/70 hover:text-paper'
               }`}
             >
               <span aria-hidden="true" className="normal-case">{option.symbol}</span>

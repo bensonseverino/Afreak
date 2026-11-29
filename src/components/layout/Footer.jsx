@@ -1,193 +1,131 @@
 import { Link } from 'react-router-dom';
 import Icon from '../ui/Icon';
-import { useHome, useSettings } from '../../lib/catalog';
-import { DEFAULT_FOOTER } from '../../data/defaults';
+import { useShell } from '../../lib/catalog';
+import { DEFAULT_FOOTER_V2 } from '../../data/defaults';
+import { isRemovedPath } from '../../lib/homeData';
 
-const footerLinks = {
-  shop: [
-    { label: 'All Products', href: '/shop' },
-    { label: 'New Arrivals', href: '/shop?filter=new' },
-    { label: 'Best Sellers', href: '/shop?sort=popular' },
-    { label: 'Accessories', href: '/shop/accessories' },
-  ],
-  brand: [
-    { label: 'About Us', href: '/about' },
-    { label: 'Lookbook', href: '/lookbook' },
-    { label: 'Journal', href: '/journal' },
-    { label: 'Sustainability', href: '/sustainability' },
-  ],
-  care: [
-    { label: 'Shipping & Returns', href: '/shipping-returns' },
-    { label: 'Size Guide', href: '/size-guide' },
-    { label: 'FAQ', href: '/faq' },
-    { label: 'Contact Us', href: '/contact' },
-  ],
-};
+const SOCIALS = [
+  { key: 'facebook', label: 'Facebook', icon: 'facebook' },
+  { key: 'instagram', label: 'Instagram', icon: 'instagram' },
+  { key: 'youtube', label: 'YouTube', icon: 'youtube' },
+  { key: 'x', label: 'X', icon: 'x' },
+  { key: 'tiktok', label: 'TikTok', icon: 'tiktok' },
+  { key: 'pinterest', label: 'Pinterest', icon: 'pinterest' },
+];
 
-/**
- * Footer (CMS CONNECTION FIX §5.2): blurb, store name and social links come
- * from the CMS. Social icons render only for non-empty URLs — an unset link is
- * omitted rather than pointing at "#".
- */
+function FooterLink({ link }) {
+  if (!link?.label || isRemovedPath(link.url ?? '')) return null;
+  if (/^https?:\/\//i.test(link.url)) {
+    return (
+      <a
+        href={link.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-[13px] text-paper/65 transition-colors hover:text-paper"
+      >
+        {link.label}
+      </a>
+    );
+  }
+  return (
+    <Link
+      to={link.url}
+      className="text-[13px] text-paper/65 transition-colors hover:text-paper"
+    >
+      {link.label}
+    </Link>
+  );
+}
+
+/** Black footer (§4.8). All columns, socials, phone and blurb are CMS-driven. */
 export default function Footer() {
-  const { home } = useHome();
-  const { settings } = useSettings();
+  const { shell } = useShell();
+  const footer = {
+    ...DEFAULT_FOOTER_V2,
+    ...(shell?.footer ?? {}),
+    copyright: String(shell?.footer?.copyright ?? DEFAULT_FOOTER_V2.copyright)
+      .replace(/\{year\}/g, String(new Date().getFullYear())),
+  };
+  const storeName = shell?.brand?.name || 'AFREAK';
+  const categories = shell?.categories ?? [];
+  const columns = Array.isArray(footer.columns) && footer.columns.length
+    ? footer.columns
+    : DEFAULT_FOOTER_V2.columns;
 
-  const footer = home?.footer ?? settings?.footer ?? null;
-  const blurb = footer?.blurb || DEFAULT_FOOTER.blurb;
-  const social = { ...DEFAULT_FOOTER.social, ...(footer?.social ?? {}) };
-  const storeName = settings?.store?.name || 'AFREAK';
-
-  const socialLinks = [
-    { name: 'instagram', label: 'Instagram', href: social.instagram },
-    { name: 'x', label: 'X', href: social.x },
-    { name: 'youtube', label: 'YouTube', href: social.youtube },
-    { name: 'pinterest', label: 'Pinterest', href: social.pinterest },
-  ].filter((link) => typeof link.href === 'string' && link.href.trim().length > 0);
+  const socials = SOCIALS.filter((item) => {
+    const url = footer.social?.[item.key];
+    return typeof url === 'string' && url.trim().length > 0;
+  });
 
   return (
-    <footer className="bg-mist border-t border-line" role="contentinfo">
-      <div className="max-w-wide mx-auto px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 lg:gap-12">
-          {/* Brand Column */}
-          <div className="col-span-2 lg:col-span-2 space-y-6">
-            <Link
-              to="/"
-              className="font-display font-extrabold uppercase text-2xl tracking-tight text-ink"
-              aria-label={`${storeName} Home`}
-            >
-              {storeName}
+    <footer className="bg-ink text-paper on-dark" role="contentinfo">
+      <div className="mx-auto max-w-content px-5 pb-8 pt-16 md:px-8">
+        <div className="grid grid-cols-2 gap-10 lg:grid-cols-12 lg:gap-8">
+          {/* Brand block */}
+          <div className="col-span-2 lg:col-span-4">
+            <Link to="/" className="inline-block text-[24px] font-bold tracking-[-0.02em]" aria-label={`${storeName} Home`}>
+              {shell?.brand?.logoLight?.url ? (
+                <img src={shell.brand.logoLight.url} alt={storeName} className="h-8 w-auto object-contain" />
+              ) : (
+                storeName
+              )}
             </Link>
-            <p className="text-graphite leading-relaxed text-sm max-w-xs">{blurb}</p>
-            {(socialLinks.length > 0 || social.tiktok) && (
-              <div className="flex items-center gap-4" role="list" aria-label="Social links">
-                {socialLinks.map((link) => (
-                  <a
-                    key={link.name}
-                    href={link.href}
-                    className="w-8 h-8 flex items-center justify-center text-graphite hover:text-ink transition-colors"
-                    aria-label={link.label}
-                    role="listitem"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Icon name={link.name} size={20} />
-                  </a>
-                ))}
-                {social.tiktok && (
-                  <a
-                    href={social.tiktok}
-                    className="font-sans text-xs text-graphite hover:text-ink transition-colors link-underline"
-                    role="listitem"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    TikTok
-                  </a>
-                )}
-              </div>
-            )}
+            <p className="mt-4 max-w-[320px] text-[13px] leading-relaxed text-white/60 md:text-[14px]">
+              {footer.blurb}
+            </p>
           </div>
 
-          {/* Shop Column */}
-          <nav aria-label="Shop links">
-            <h4 className="font-sans font-bold uppercase text-[11px] tracking-label text-ink mb-4">SHOP</h4>
-            <ul className="space-y-3">
-              {footerLinks.shop.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    to={link.href}
-                    className="font-sans text-xs text-graphite hover:text-ink transition-colors link-underline"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          {/* Link columns */}
+          {columns.map((column) => (
+            <nav key={column.id ?? column.title} aria-label={column.title} className="lg:col-span-2">
+              <h4 className="mb-4 text-[13px] font-semibold text-paper">{column.title}</h4>
+              <ul className="space-y-3">
+                {column.type === 'categories'
+                  ? categories.slice(0, 8).map((category) => (
+                      <li key={category.slug}>
+                        <Link
+                          to={`/shop?category=${encodeURIComponent(category.slug)}`}
+                          className="text-[13px] text-paper/65 transition-colors hover:text-paper"
+                        >
+                          {category.name}
+                        </Link>
+                      </li>
+                    ))
+                  : (Array.isArray(column.links) ? column.links : []).map((link, index) => (
+                      <li key={`${link.label}-${index}`}>
+                        <FooterLink link={link} />
+                      </li>
+                    ))}
+              </ul>
+            </nav>
+          ))}
 
-          {/* Brand Column */}
-          <nav aria-label="Brand links">
-            <h4 className="font-sans font-bold uppercase text-[11px] tracking-label text-ink mb-4">BRAND</h4>
-            <ul className="space-y-3">
-              {footerLinks.brand.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    to={link.href}
-                    className="font-sans text-xs text-graphite hover:text-ink transition-colors link-underline"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Customer Care Column */}
-          <nav aria-label="Customer care links">
-            <h4 className="font-sans font-bold uppercase text-[11px] tracking-label text-ink mb-4">
-              CUSTOMER CARE
-            </h4>
-            <ul className="space-y-3">
-              {footerLinks.care.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    to={link.href}
-                    className="font-sans text-xs text-graphite hover:text-ink transition-colors link-underline"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Newsletter Column */}
-          <div className="col-span-2 lg:col-span-2 space-y-4">
-            <h4 className="font-sans font-bold uppercase text-[11px] tracking-label text-ink">NEWSLETTER</h4>
-            <p className="text-graphite text-sm leading-relaxed max-w-sm">
-              Subscribe to receive updates, access to exclusive deals, and more.
-            </p>
-            <form className="flex flex-col sm:flex-row gap-2 max-w-xs" aria-label="Newsletter signup">
-              <label htmlFor="email" className="sr-only">
-                Email address
-              </label>
-              <input
-                type="email"
-                id="email"
-                placeholder="Enter your email"
-                className="flex-1 h-12 px-4 bg-paper border border-line text-ink placeholder-graphite text-sm focus:outline-none focus:ring-2 focus:ring-ink focus:border-ink"
-                required
-              />
-              <button
-                type="submit"
-                className="w-12 h-12 flex items-center justify-center bg-ink text-paper hover:bg-paper hover:text-ink hover:border hover:border-ink transition-colors"
+          {/* Socials */}
+          <div className="col-span-2 flex items-start gap-2 lg:col-span-2 lg:justify-end">
+            {socials.map((item) => (
+              <a
+                key={item.key}
+                href={footer.social[item.key]}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={item.label}
+                className="flex h-10 w-10 items-center justify-center rounded-pill border border-white/20 text-white/70 transition-colors hover:bg-white/10 hover:text-paper"
               >
-                <Icon name="arrowRight" size={20} />
-              </button>
-            </form>
+                <Icon name={item.icon} size={20} />
+              </a>
+            ))}
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="mt-12 pt-6 border-t border-line flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="font-sans text-xs text-graphite">© 2026 {storeName}. All rights reserved.</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-            <Link to="/privacy" className="font-sans text-xs text-graphite hover:text-ink transition-colors link-underline">
-              Privacy Policy
-            </Link>
-            <Link to="/terms" className="font-sans text-xs text-graphite hover:text-ink transition-colors link-underline">
-              Terms & Conditions
-            </Link>
-            <a
-              href="https://www.exchangerate-api.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-sans text-xs text-graphite hover:text-ink transition-colors link-underline"
-            >
-              Rates by Exchange Rate API
+        {/* Bottom bar */}
+        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-[12px] text-white/50 md:flex-row md:items-center md:justify-between">
+          <p>{footer.copyright}</p>
+          {footer.phone && (
+            <a href={`tel:${String(footer.phone).replace(/[^\d+]/g, '')}`} className="hover:text-paper">
+              Call us {footer.phone}
             </a>
-          </div>
+          )}
+          <span className="md:text-right">{footer.showCurrency === false ? '' : `${shell?.currency?.code || 'KES'} (English)`}</span>
         </div>
       </div>
     </footer>
