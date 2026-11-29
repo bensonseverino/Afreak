@@ -10,8 +10,11 @@ const CAP = 0.727 * FS;
  */
 export default function FooterWordmark({ wordmark = {} }) {
   const { text = 'Afreak', crop = 0.16, source = 'text', image } = wordmark;
+  // Display the brand wordmark in capitals; the CMS value is left untouched so
+  // toggling back to mixed case later is just a content change.
+  const label = String(text || 'Afreak').toUpperCase();
   const ref = useRef(null);
-  const [box, setBox] = useState({ x: 0, w: FS * String(text).length * 0.72 });
+  const [box, setBox] = useState({ x: 0, w: FS * label.length * 0.72 });
 
   useLayoutEffect(() => {
     if (source !== 'text') return undefined;
@@ -28,7 +31,7 @@ export default function FooterWordmark({ wordmark = {} }) {
       if (bounds.width > 0) setBox({ x: bounds.x - FS * 0.02, w: bounds.width + FS * 0.02 });
     })();
     return () => { live = false; };
-  }, [text, source]);
+  }, [label, source]);
 
   const amount = Math.min(0.3, Math.max(0, Number(crop) || 0));
 
@@ -69,7 +72,7 @@ export default function FooterWordmark({ wordmark = {} }) {
         fill="currentColor"
         style={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700, fontSize: FS, letterSpacing: '-0.04em' }}
       >
-        {text}
+        {label}
       </text>
     </svg>
   );

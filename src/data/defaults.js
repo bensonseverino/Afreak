@@ -121,7 +121,7 @@ export const DEFAULT_FOOTER_V2 = {
     consentRequired: true,
     successMessage: 'Thanks for subscribing!',
   },
-  wordmark: { source: 'text', text: 'Afreak', mediaId: null, image: null, crop: 0.16 },
+  wordmark: { source: 'text', text: 'AFREAK', mediaId: null, image: null, crop: 0.16 },
 };
 
 export const DEFAULT_CURRENCY = { code: 'KES', locale: 'en-KE' };
