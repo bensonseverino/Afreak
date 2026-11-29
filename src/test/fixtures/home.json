@@ -53,12 +53,12 @@
     "title": "Featured Collections",
     "subtitle": "Browse our collections and find the pieces that fit your style.",
     "tiles": [
-      { "id": 1, "label": "Footwear", "url": "/shop?category=footwear", "buttonLabel": "Shop Now", "image": null },
-      { "id": 2, "label": "Jackets", "url": "/shop?category=outerwear", "buttonLabel": "Shop Now", "image": null },
-      { "id": 3, "label": "Accessories", "url": "/shop?category=accessories", "buttonLabel": "Shop Now", "image": null },
-      { "id": 4, "label": "Headwear", "url": "/shop?category=accessories", "buttonLabel": "Shop Now", "image": null },
-      { "id": 5, "label": "Bags", "url": "/shop?category=accessories", "buttonLabel": "Shop Now", "image": null },
-      { "id": 6, "label": "Bottoms", "url": "/shop?category=pants", "buttonLabel": "Shop Now", "image": null }
+      { "id": 1, "label": "Hoodies", "url": "/shop?category=hoodies", "buttonLabel": "Shop Now", "image": null },
+      { "id": 2, "label": "T-Shirts", "url": "/shop?category=t-shirts", "buttonLabel": "Shop Now", "image": null },
+      { "id": 3, "label": "Sweatshirts", "url": "/shop?category=sweatshirts", "buttonLabel": "Shop Now", "image": null },
+      { "id": 4, "label": "Jackets", "url": "/shop?category=jackets", "buttonLabel": "Shop Now", "image": null },
+      { "id": 5, "label": "Accessories", "url": "/shop?category=accessories", "buttonLabel": "Shop Now", "image": null },
+      { "id": 6, "label": "Art", "url": "/shop?category=art", "buttonLabel": "Shop Now", "image": null }
     ]
   },
   "newsletter": {

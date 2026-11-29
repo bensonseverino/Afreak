@@ -231,9 +231,10 @@ export const categories = [
   { slug: 'all', name: 'All Products', count: products.length },
   { slug: 'hoodies', name: 'Hoodies', count: countOf('hoodies') },
   { slug: 't-shirts', name: 'T-Shirts', count: countOf('t-shirts') },
-  { slug: 'pants', name: 'Pants', count: countOf('pants') },
-  { slug: 'outerwear', name: 'Outerwear', count: countOf('outerwear') },
+  { slug: 'sweatshirts', name: 'Sweatshirts', count: countOf('sweatshirts') },
+  { slug: 'jackets', name: 'Jackets', count: countOf('jackets') },
   { slug: 'accessories', name: 'Accessories', count: countOf('accessories') },
+  { slug: 'art', name: 'Art', count: countOf('art') },
 ];
 
 /* ------------------------------------------------------------------ *
