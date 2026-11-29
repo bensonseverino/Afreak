@@ -101,9 +101,9 @@ export default function Navbar() {
         }`}
         style={{ top: headerTop, paddingTop: 'env(safe-area-inset-top)' }}
       >
-        <div className="relative mx-auto flex h-16 max-w-content items-center justify-between gap-3 px-5 md:h-[72px] md:px-8">
+        <div className="relative mx-auto grid h-16 max-w-content grid-cols-3 items-center gap-3 px-5 md:h-[72px] md:px-8 lg:flex lg:justify-between">
           {/* Left: hamburger (<lg) or wordmark + nav (>=lg) */}
-          <div className="flex min-w-0 items-center gap-8 lg:flex-1">
+          <div className="flex min-w-0 items-center gap-8 justify-self-start lg:flex-1">
             <HamburgerButton ref={menuTriggerRef} open={menuOpen} onClick={openMenu} />
             <Link
               to="/"
@@ -141,10 +141,10 @@ export default function Navbar() {
             </nav>
           </div>
 
-          {/* Centre: wordmark on mobile/tablet */}
+          {/* Centre: wordmark on mobile/tablet (its own equal grid column) */}
           <Link
             to="/"
-            className={`absolute left-1/2 -translate-x-1/2 lg:hidden ${
+            className={`justify-self-center lg:hidden ${
               logo?.url ? '' : 'text-[20px] font-bold tracking-[-0.02em]'
             } ${solid ? 'text-ink' : 'text-paper'}`}
             aria-label={`${storeName} Home`}
@@ -156,8 +156,8 @@ export default function Navbar() {
             )}
           </Link>
 
-          {/* Right: currency, search, cart, account */}
-          <div className="flex items-center gap-1 md:gap-3 lg:flex-1 lg:justify-end">
+          {/* Right: currency, search (tablet+), cart, account */}
+          <div className="flex items-center gap-1 justify-self-end md:gap-3 lg:flex-1 lg:justify-end">
             <CurrencySwitcher />
             <button
               type="button"
@@ -170,20 +170,20 @@ export default function Navbar() {
             </button>
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
-              className="flex h-11 w-11 items-center justify-center sm:hidden"
-              aria-label="Open search"
-            >
-              <Icon name="search" size={21} />
-            </button>
-            <button
-              type="button"
               onClick={openDrawer}
-              className="flex h-11 items-center gap-2 px-2 text-[14px] font-medium transition-opacity hover:opacity-70"
-              aria-label={`Open shopping bag, ${count} items`}
+              className="flex h-11 items-center gap-2 px-1 text-[14px] font-medium transition-opacity hover:opacity-70 md:px-2"
+              aria-label={count > 0 ? `Open shopping bag, ${count} items` : 'Open shopping bag'}
             >
               <Icon name="bag" size={20} />
-              <span className="tabular-nums">Cart ({count})</span>
+              {/* Mobile: icon only, with a count beside it once an item is added. */}
+              {count > 0 && (
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-pill bg-ink px-1 text-[10px] font-bold tabular-nums text-paper md:hidden">
+                  {count > 99 ? '99+' : count}
+                </span>
+              )}
+              <span className="hidden text-[14px] tabular-nums md:inline">
+                Cart{count > 0 ? ` (${count})` : ''}
+              </span>
             </button>
             <Link
               to={signedIn ? '/account' : '/account/login'}
