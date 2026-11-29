@@ -12,6 +12,7 @@ import { useIsSignedIn } from '../../hooks/useCustomer';
 import { prefetchMenuData } from '../../hooks/useMenuData';
 import { useShell } from '../../lib/catalog';
 import { isRemovedPath } from '../../lib/homeData';
+import brandLogoAsset from '../../assets/afreak-logo.svg';
 
 /**
  * Global header (§4.2). Transparent over the hero on `/`, solid everywhere
@@ -85,6 +86,10 @@ export default function Navbar() {
   const overlay = isHomePage && !isScrolled && !categoriesOpen && !searchOpen;
   const solid = !overlay;
   const logo = overlay ? (brand.logoLight ?? null) : (brand.logo ?? null);
+  // CMS logo wins; otherwise use the supplied AFREAK wordmark. Invert the
+  // black mark only when it sits on the transparent dark hero.
+  const logoSrc = logo?.url || brandLogoAsset;
+  const invertLogo = overlay && !logo?.url;
   const announcementVisible =
     shell?.announcement?.active !== false &&
     Boolean(shell?.announcement?.text) &&
@@ -110,13 +115,11 @@ export default function Navbar() {
               className="hidden items-center lg:inline-flex"
               aria-label={`${storeName} Home`}
             >
-              {logo?.url ? (
-                <img src={logo.url} alt={storeName} className="h-7 w-auto object-contain" />
-              ) : (
-                <span className={`text-[24px] font-bold tracking-[-0.02em] ${solid ? 'text-ink' : 'text-paper'}`}>
-                  {storeName}
-                </span>
-              )}
+              <img
+                src={logoSrc}
+                alt={storeName}
+                className={`h-7 w-auto object-contain ${invertLogo ? 'invert' : ''}`}
+              />
             </Link>
 
             <nav className="hidden items-center gap-8 lg:flex" aria-label="Main navigation">
@@ -144,16 +147,14 @@ export default function Navbar() {
           {/* Centre: wordmark on mobile/tablet (its own equal grid column) */}
           <Link
             to="/"
-            className={`justify-self-center lg:hidden ${
-              logo?.url ? '' : 'text-[20px] font-bold tracking-[-0.02em]'
-            } ${solid ? 'text-ink' : 'text-paper'}`}
+            className="justify-self-center lg:hidden"
             aria-label={`${storeName} Home`}
           >
-            {logo?.url ? (
-              <img src={logo.url} alt={storeName} className="h-7 w-auto object-contain" />
-            ) : (
-              storeName
-            )}
+            <img
+              src={logoSrc}
+              alt={storeName}
+              className={`h-7 w-auto object-contain ${invertLogo ? 'invert' : ''}`}
+            />
           </Link>
 
           {/* Right: currency, search (tablet+), cart, account */}
