@@ -13,6 +13,8 @@ import Icon from '../components/ui/Icon';
 import { useCart } from '../context/CartContext';
 import { api } from '../lib/api';
 import { resolveVariantId } from '../lib/catalog';
+import { openPaystackCheckout } from '../lib/paystack';
+import usePaystackConfig from '../hooks/usePaystackConfig';
 import { TRACK_TYPES, track } from '../lib/analytics';
 import useCurrency from '../hooks/useCurrency';
 import useCartDisplayTotals from '../hooks/useCartDisplayTotals';
@@ -105,6 +107,7 @@ export default function Checkout() {
   } = useCart();
   const { displayTotal } = useCartDisplayTotals();
   const { formatValue, currency, chargeCurrency, rates, baseCurrency } = useCurrency();
+  const { enabled: paystackEnabled } = usePaystackConfig();
 
   const [form, setForm] = useState(() => {
     try {
@@ -119,6 +122,14 @@ export default function Checkout() {
   const [submitError, setSubmitError] = useState('');
   const [quote, setQuote] = useState(null);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [pendingPayment, setPendingPayment] = useState(() => {
+    try {
+      const raw = sessionStorage.getItem('afreak.pending.paystack');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
   const submittedRef = useRef(false);
 
   // Persist non-card fields so going back keeps the form (never store card data).
@@ -206,7 +217,8 @@ export default function Checkout() {
     [quote]
   );
 
-  if (items.length === 0 && !submittedRef.current) {
+  // A pending Paystack order stays resumable even after the cart was cleared.
+  if (items.length === 0 && !submittedRef.current && !pendingPayment) {
     return <Navigate to="/cart" replace />;
   }
 
@@ -220,8 +232,84 @@ export default function Checkout() {
     setErrors((prev) => ({ ...prev, [key]: errs[key] }));
   };
 
+  const rememberPending = (payment) => {
+    setPendingPayment(payment);
+    try {
+      sessionStorage.setItem('afreak.pending.paystack', JSON.stringify(payment));
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const forgetPending = () => {
+    setPendingPayment(null);
+    try {
+      sessionStorage.removeItem('afreak.pending.paystack');
+    } catch {
+      /* ignore */
+    }
+  };
+
+  /** Only a backend verification result can complete a Paystack order. */
+  const verifyPayment = async (payment, order) => {
+    const result = await api(`/payments/paystack/verify/${encodeURIComponent(payment.reference)}`);
+    if (result.data?.status !== 'paid') return false;
+    forgetPending();
+    clear();
+    setServerTotals(null);
+    navigate('/checkout/success', {
+      state: {
+        order: {
+          ...order,
+          payment: { provider: 'paystack', status: 'paid', reference: payment.reference },
+        },
+      },
+    });
+    return true;
+  };
+
+  const checkPayment = async () => {
+    if (!pendingPayment || submitting) return;
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      const paid = await verifyPayment(pendingPayment, {
+        id: pendingPayment.orderNumber,
+        email: pendingPayment.email,
+        items,
+        totals: { subtotal, discount, shipping, tax, total },
+        deliveryMethod: shippingMethod,
+        createdAt: new Date().toISOString(),
+      });
+      if (!paid) setSubmitError('Payment is not confirmed yet. You can check again in a moment.');
+    } catch (err) {
+      setSubmitError(err?.message || 'Could not check the payment. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const startPaystack = async (order, payment) => {
+    const session = await api('/payments/paystack/initialize', {
+      method: 'POST',
+      body: { orderNumber: order.id, email: form.email },
+    });
+    const next = { orderNumber: order.id, reference: session.data.reference, email: form.email };
+    rememberPending(next);
+    await openPaystackCheckout({ accessCode: session.data.accessCode });
+    // Popup close/success is only a signal — always verify on the server.
+    const paid = await verifyPayment(next, order);
+    if (!paid) {
+      setSubmitError('Payment is not confirmed yet. Use “Check payment status” below.');
+    }
+  };
+
   const handleSubmit = async () => {
     if (submitting || submittedRef.current) return;
+    if (form.paymentMethod === 'paystack' && !paystackEnabled) {
+      setSubmitError('Online payments are not available yet. Please choose another method.');
+      return;
+    }
 
     const errs = validate(form);
     setErrors(errs);
@@ -260,6 +348,7 @@ export default function Checkout() {
           deliveryMethod: shippingMethod,
           promoCode: promoCode || null,
           marketingOptIn: form.marketingOptIn,
+          paymentMethod: form.paymentMethod === 'paystack' && paystackEnabled ? 'paystack' : 'card',
         },
       });
 
@@ -280,11 +369,26 @@ export default function Checkout() {
         },
         deliveryMethod: shippingMethod,
         createdAt: new Date().toISOString(),
+        payment: {
+          provider: form.paymentMethod === 'paystack' && paystackEnabled ? 'paystack' : 'card',
+          status: 'pending',
+        },
       };
+
+      if (form.paymentMethod === 'paystack' && paystackEnabled) {
+        // The order already exists with a trusted total; the popup only collects
+        // payment. Never clear the cart until verification confirms it.
+        await startPaystack(order, { orderNumber: order.id, email: form.email });
+        submittedRef.current = false;
+        setSubmitting(false);
+        return;
+      }
 
       clear();
       setServerTotals(null);
-      navigate('/checkout/success', { state: { order } });
+      navigate('/checkout/success', {
+        state: { order: { ...order, payment: { provider: 'card', status: 'paid' } } },
+      });
     } catch (err) {
       submittedRef.current = false;
       setSubmitting(false);
@@ -311,7 +415,56 @@ export default function Checkout() {
           >
             <ContactSection form={form} errors={errors} onChange={handleChange} />
             <DeliverySection form={form} errors={errors} onChange={handleChange} />
-            <PaymentSection form={form} errors={errors} onChange={handleChange} />
+            <PaymentSection
+              form={form}
+              errors={errors}
+              onChange={handleChange}
+              paystackEnabled={paystackEnabled}
+            />
+
+            {pendingPayment && (
+              <div className="mt-4 rounded-card border border-line bg-mist px-4 py-3">
+                <p className="text-[13px] font-medium text-ink">
+                  Payment pending · Order {pendingPayment.orderNumber}
+                </p>
+                <p className="mt-1 break-all font-mono text-[11px] text-graphite">
+                  Reference {pendingPayment.reference}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" onClick={checkPayment} disabled={submitting}>
+                    {submitting ? 'Checking…' : 'Check payment status'}
+                  </Button>
+                  <Button
+                    variant="link"
+                    size="sm"
+                    onClick={async () => {
+                      setSubmitError('');
+                      setSubmitting(true);
+                      try {
+                        await startPaystack(
+                          {
+                            id: pendingPayment.orderNumber,
+                            email: pendingPayment.email,
+                            items,
+                            totals: { subtotal, discount, shipping, tax, total },
+                            deliveryMethod: shippingMethod,
+                            createdAt: new Date().toISOString(),
+                          },
+                          pendingPayment,
+                        );
+                      } catch (err) {
+                        setSubmitError(err?.message || 'Could not reopen the payment popup.');
+                      } finally {
+                        setSubmitting(false);
+                      }
+                    }}
+                    disabled={submitting}
+                  >
+                    Pay again
+                  </Button>
+                </div>
+              </div>
+            )}
 
             {(stockIssues.length > 0 || submitError) && (
               <div className="mt-4 border border-danger/40 bg-danger/5 px-4 py-3" role="alert">

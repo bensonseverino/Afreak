@@ -173,7 +173,15 @@ export default function OrderSuccess() {
                 <p className="font-sans font-bold uppercase text-[11px] tracking-label text-graphite mt-4 mb-2">
                   Payment
                 </p>
-                <p className="text-ink">Card · Paid</p>
+                <p className="text-ink">
+                  {order.payment?.provider === 'paystack' ? 'Paystack' : 'Card'} ·{' '}
+                  {order.payment?.status === 'paid' ? 'Paid' : 'Pending'}
+                </p>
+                {order.payment?.reference && (
+                  <p className="mt-1 break-all font-mono text-[11px] text-graphite">
+                    Ref {order.payment.reference}
+                  </p>
+                )}
               </div>
             </div>
           </div>

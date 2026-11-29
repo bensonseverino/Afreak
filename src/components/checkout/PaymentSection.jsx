@@ -4,9 +4,11 @@ import Icon from '../ui/Icon';
 import { formatCardNumber, formatExpiry } from '../../utils/validators';
 import { Checkbox } from './ContactSection';
 
-// TODO: replace with Stripe Elements / payment provider. Never store card data.
-export default function PaymentSection({ form, errors, onChange }) {
+// Card fields stay as-is for the existing flow. Paystack opens a hosted popup;
+// no card data is ever collected or stored by this storefront.
+export default function PaymentSection({ form, errors, onChange, paystackEnabled = false }) {
   const isCard = form.paymentMethod === 'card';
+  const isPaystack = paystackEnabled && form.paymentMethod === 'paystack';
 
   return (
     <section className="py-8">
@@ -22,6 +24,16 @@ export default function PaymentSection({ form, errors, onChange }) {
           title="Card"
           note="Visa, Mastercard, American Express"
         />
+        {paystackEnabled && (
+          <RadioCard
+            name="paymentMethod"
+            value="paystack"
+            checked={isPaystack}
+            onChange={() => onChange('paymentMethod', 'paystack')}
+            title="Paystack"
+            note="Pay by card or mobile money · TEST MODE"
+          />
+        )}
         <RadioCard
           name="paymentMethod"
           value="paypal"
