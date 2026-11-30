@@ -65,16 +65,10 @@ export default function FeaturedCollections() {
               </div>
             </div>
 
-            {/* Tablet/mobile: tile 2 spans both columns. */}
+            {/* Mobile/tablet: every tile is the same size (4:5). */}
             <div className="grid grid-cols-2 gap-3 md:gap-4 lg:hidden">
               {tiles.map((tile, index) => (
-                <Tile
-                  key={tile.id ?? index}
-                  tile={tile}
-                  className={index === 1
-                    ? 'col-span-2 aspect-[4/3] md:aspect-[16/9]'
-                    : 'aspect-[4/5]'}
-                />
+                <Tile key={tile.id ?? index} tile={tile} className="aspect-[4/5]" />
               ))}
             </div>
           </>
